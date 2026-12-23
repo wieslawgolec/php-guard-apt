@@ -1,0 +1,273 @@
+Package: php7.0-guard
+Version: 0.0.1-1+ubuntu24.04
+Architecture: amd64
+Maintainer: Wieslaw Golec <wieslawgolec@crazysales.com.au>
+Depends: php7.0-common
+Provides: php-guard
+Filename: pool/noble/main/php7.0-guard_0.0.1-1+ubuntu24.04_amd64.deb
+Size: 46616
+MD5sum: 00ce40f48cf47955419e792fac5e0b4e
+SHA1: e5dcf4d64a450ff26962385b995db73a053c2e1f
+SHA256: 994fa287a709e5a23074635b2443678f85df8d269b1b73a640f37b13069b9aec
+Section: php
+Priority: optional
+Multi-Arch: same
+Homepage: https://github.com/wieslawgolec/php-guard
+Description: PHP security guard extension for PHP 7.0
+ php-guard hooks dangerous functions (exec, system, shell_exec, passthru,
+ proc_open, popen, pcntl_exec, putenv, dl, assert) and eval(), logs every
+ call, and can optionally block them according to configurable POSIX
+ Extended Regular Expression rules.
+
+Package: php7.1-guard
+Version: 0.0.1-1+ubuntu24.04
+Architecture: amd64
+Maintainer: Wieslaw Golec <wieslawgolec@crazysales.com.au>
+Depends: php7.1-common
+Provides: php-guard
+Filename: pool/noble/main/php7.1-guard_0.0.1-1+ubuntu24.04_amd64.deb
+Size: 46744
+MD5sum: 4b68bea9f3a99acd470db3604d83046b
+SHA1: 4e9040f16dc91224fcb6527fee1245baf6c914a4
+SHA256: 3f6e5e5be5bd2fb27bd6d8ba7e36481c95aaa79bf9a44aaf44ec14bb40da5c1f
+Section: php
+Priority: optional
+Multi-Arch: same
+Homepage: https://github.com/wieslawgolec/php-guard
+Description: PHP security guard extension for PHP 7.1
+ php-guard hooks dangerous functions (exec, system, shell_exec, passthru,
+ proc_open, popen, pcntl_exec, putenv, dl, assert) and eval(), logs every
+ call, and can optionally block them according to configurable POSIX
+ Extended Regular Expression rules.
+
+Package: php7.2-guard
+Version: 0.0.1-1+ubuntu24.04
+Architecture: amd64
+Maintainer: Wieslaw Golec <wieslawgolec@crazysales.com.au>
+Depends: php7.2-common
+Provides: php-guard
+Filename: pool/noble/main/php7.2-guard_0.0.1-1+ubuntu24.04_amd64.deb
+Size: 46760
+MD5sum: 72f2eaeed29dd02bb3dc4d2b04d42008
+SHA1: b83b29d84249c6b3b7532052e93b712197681320
+SHA256: 8c68e6b774a3829befa35cc3b5e17c3cadb77b21e70eba879d2c9d992b25c222
+Section: php
+Priority: optional
+Multi-Arch: same
+Homepage: https://github.com/wieslawgolec/php-guard
+Description: PHP security guard extension for PHP 7.2
+ php-guard hooks dangerous functions (exec, system, shell_exec, passthru,
+ proc_open, popen, pcntl_exec, putenv, dl, assert) and eval(), logs every
+ call, and can optionally block them according to configurable POSIX
+ Extended Regular Expression rules.
+
+Package: php7.3-guard
+Version: 0.0.1-1+ubuntu24.04
+Architecture: amd64
+Maintainer: Wieslaw Golec <wieslawgolec@crazysales.com.au>
+Depends: php7.3-common
+Provides: php-guard
+Filename: pool/noble/main/php7.3-guard_0.0.1-1+ubuntu24.04_amd64.deb
+Size: 47436
+MD5sum: ba7e27bd48c88d90d4d661e2c16694f9
+SHA1: 3fa6d6dd0db658df8e40662357b032b93457b685
+SHA256: 5b75c24aef8665c7cc6518244e3ca64ff2c0bafbcdf09d4a7c9cd30812be293f
+Section: php
+Priority: optional
+Multi-Arch: same
+Homepage: https://github.com/wieslawgolec/php-guard
+Description: PHP security guard extension for PHP 7.3
+ php-guard hooks dangerous functions (exec, system, shell_exec, passthru,
+ proc_open, popen, pcntl_exec, putenv, dl, assert) and eval(), logs every
+ call, and can optionally block them according to configurable POSIX
+ Extended Regular Expression rules.
+
+Package: php7.4-guard
+Version: 0.0.1-1+ubuntu24.04
+Architecture: amd64
+Maintainer: Wieslaw Golec <wieslawgolec@crazysales.com.au>
+Depends: php7.4-common
+Provides: php-guard
+Filename: pool/noble/main/php7.4-guard_0.0.1-1+ubuntu24.04_amd64.deb
+Size: 47898
+MD5sum: 81a7d1c0c8ee424638a660ae6bde14c9
+SHA1: 583e739eb1f502c5ff3cd644687514ce4b949bcc
+SHA256: e5b08dd5f9d8668fba92125dbf59ae6ac171dc2f767e3ef3c2e3b27f6135b943
+Section: php
+Priority: optional
+Multi-Arch: same
+Homepage: https://github.com/wieslawgolec/php-guard
+Description: PHP security guard extension for PHP 7.4
+ php-guard hooks dangerous functions (exec, system, shell_exec, passthru,
+ proc_open, popen, pcntl_exec, putenv, dl, assert) and eval(), logs every
+ call, and can optionally block them according to configurable POSIX
+ Extended Regular Expression rules.
+
+Package: php8.0-guard
+Version: 0.0.1-1+ubuntu24.04
+Architecture: amd64
+Maintainer: Wieslaw Golec <wieslawgolec@crazysales.com.au>
+Depends: php8.0-common
+Provides: php-guard
+Filename: pool/noble/main/php8.0-guard_0.0.1-1+ubuntu24.04_amd64.deb
+Size: 48640
+MD5sum: 8ac42c43514df72432c65723f36739ae
+SHA1: 2a2eb6c575311cce2ea3830253d0d22134aa030b
+SHA256: 50421c3f472fd3a5aad514e8dcfa8ae1b927b01409064f63fabe9967d5d098d4
+Section: php
+Priority: optional
+Multi-Arch: same
+Homepage: https://github.com/wieslawgolec/php-guard
+Description: PHP security guard extension for PHP 8.0
+ php-guard hooks dangerous functions (exec, system, shell_exec, passthru,
+ proc_open, popen, pcntl_exec, putenv, dl, assert) and eval(), logs every
+ call, and can optionally block them according to configurable POSIX
+ Extended Regular Expression rules.
+
+Package: php8.1-guard
+Version: 0.0.1-1+ubuntu24.04
+Architecture: amd64
+Maintainer: Wieslaw Golec <wieslawgolec@crazysales.com.au>
+Depends: php8.1-common
+Provides: php-guard
+Filename: pool/noble/main/php8.1-guard_0.0.1-1+ubuntu24.04_amd64.deb
+Size: 48682
+MD5sum: 4bb86cd8602bc67f65df331a13fc2529
+SHA1: 77a4c17121363dd87cbd9a87247dc98ea6dda0e5
+SHA256: f222287032fdd25e4142f57f03fba2b324a89f94578b58e2fde1a6f16929234c
+Section: php
+Priority: optional
+Multi-Arch: same
+Homepage: https://github.com/wieslawgolec/php-guard
+Description: PHP security guard extension for PHP 8.1
+ php-guard hooks dangerous functions (exec, system, shell_exec, passthru,
+ proc_open, popen, pcntl_exec, putenv, dl, assert) and eval(), logs every
+ call, and can optionally block them according to configurable POSIX
+ Extended Regular Expression rules.
+
+Package: php8.2-guard
+Version: 0.0.1-1+ubuntu24.04
+Architecture: amd64
+Maintainer: Wieslaw Golec <wieslawgolec@crazysales.com.au>
+Depends: php8.2-common
+Provides: php-guard
+Filename: pool/noble/main/php8.2-guard_0.0.1-1+ubuntu24.04_amd64.deb
+Size: 53294
+MD5sum: c8483fc36bcc305d882b9d051e1a7717
+SHA1: 7095d31194449284a2200701a4a0309a7285c1be
+SHA256: 31f88ce70c2f73fc9f4fc1f2f9d821bc899d0fe4f0fe9e3dd2976b8d9e75b035
+Section: php
+Priority: optional
+Multi-Arch: same
+Homepage: https://github.com/wieslawgolec/php-guard
+Description: PHP security guard extension for PHP 8.2
+ php-guard hooks dangerous functions (exec, system, shell_exec, passthru,
+ proc_open, popen, pcntl_exec, putenv, dl, assert) and eval(), logs every
+ call, and can optionally block them according to configurable POSIX
+ Extended Regular Expression rules.
+
+Package: php8.3-guard
+Version: 0.0.1-1+ubuntu24.04
+Architecture: amd64
+Maintainer: Wieslaw Golec <wieslawgolec@crazysales.com.au>
+Depends: php8.3-common
+Provides: php-guard
+Filename: pool/noble/main/php8.3-guard_0.0.1-1+ubuntu24.04_amd64.deb
+Size: 53430
+MD5sum: e0f8ab3b54eb4356355a6ba9f77659a6
+SHA1: 327d57eeef7f989c977a12c87acda8122c9fb8d8
+SHA256: bcf21b45ba5ecbed3ca145e960900d4452b231c1020c7c0597e0b50215c20858
+Section: php
+Priority: optional
+Multi-Arch: same
+Homepage: https://github.com/wieslawgolec/php-guard
+Description: PHP security guard extension for PHP 8.3
+ php-guard hooks dangerous functions (exec, system, shell_exec, passthru,
+ proc_open, popen, pcntl_exec, putenv, dl, assert) and eval(), logs every
+ call, and can optionally block them according to configurable POSIX
+ Extended Regular Expression rules.
+
+Package: php8.4-guard
+Version: 0.0.1-1+ubuntu24.04
+Architecture: amd64
+Maintainer: Wieslaw Golec <wieslawgolec@crazysales.com.au>
+Depends: php8.4-common
+Provides: php-guard
+Filename: pool/noble/main/php8.4-guard_0.0.1-1+ubuntu24.04_amd64.deb
+Size: 53976
+MD5sum: 4758c2e2977bd27539d90849aa58eb6c
+SHA1: c98774c7666e6568a56f667e0658aed98ef98614
+SHA256: 07fc04693df62562d3f46f9d81368d58acffad008ef7bdc1ac04119a936ebfe0
+Section: php
+Priority: optional
+Multi-Arch: same
+Homepage: https://github.com/wieslawgolec/php-guard
+Description: PHP security guard extension for PHP 8.4
+ php-guard hooks dangerous functions (exec, system, shell_exec, passthru,
+ proc_open, popen, pcntl_exec, putenv, dl, assert) and eval(), logs every
+ call, and can optionally block them according to configurable POSIX
+ Extended Regular Expression rules.
+
+Package: php8.5-guard
+Version: 0.0.1-1+ubuntu24.04
+Architecture: amd64
+Maintainer: Wieslaw Golec <wieslawgolec@crazysales.com.au>
+Depends: php8.5-common
+Provides: php-guard
+Filename: pool/noble/main/php8.5-guard_0.0.1-1+ubuntu24.04_amd64.deb
+Size: 54132
+MD5sum: 8c53ae22918382ba85a5d320d0a4aa7d
+SHA1: 73b51a6eea8b99cbcc9f203c840debea1c000818
+SHA256: 5fa8832dcde1ff2a6943b5733e4250e15013e4a800dde43b0294a8fbb99ccf67
+Section: php
+Priority: optional
+Multi-Arch: same
+Homepage: https://github.com/wieslawgolec/php-guard
+Description: PHP security guard extension for PHP 8.5
+ php-guard hooks dangerous functions (exec, system, shell_exec, passthru,
+ proc_open, popen, pcntl_exec, putenv, dl, assert) and eval(), logs every
+ call, and can optionally block them according to configurable POSIX
+ Extended Regular Expression rules.
+
+Package: php8.6-guard
+Version: 0.0.1-1+ubuntu24.04
+Architecture: amd64
+Maintainer: Wieslaw Golec <wieslawgolec@crazysales.com.au>
+Depends: php8.6-common
+Provides: php-guard
+Filename: pool/noble/main/php8.6-guard_0.0.1-1+ubuntu24.04_amd64.deb
+Size: 54508
+MD5sum: bca433fefa0785717d199984067f8d29
+SHA1: d31fff9e41c57708751c8c15eaa23bf72c656632
+SHA256: b614438e5e7ab029f26d71a17a6878182cf340d4634c0d122cc026879e228cdb
+Section: php
+Priority: optional
+Multi-Arch: same
+Homepage: https://github.com/wieslawgolec/php-guard
+Description: PHP security guard extension for PHP 8.6
+ php-guard hooks dangerous functions (exec, system, shell_exec, passthru,
+ proc_open, popen, pcntl_exec, putenv, dl, assert) and eval(), logs every
+ call, and can optionally block them according to configurable POSIX
+ Extended Regular Expression rules.
+
+Package: php8.7-guard
+Version: 0.0.1-1+ubuntu24.04
+Architecture: amd64
+Maintainer: Wieslaw Golec <wieslawgolec@crazysales.com.au>
+Depends: php8.7-common
+Provides: php-guard
+Filename: pool/noble/main/php8.7-guard_0.0.1-1+ubuntu24.04_amd64.deb
+Size: 56924
+MD5sum: 26dfa2864986a4c8d8538c54841fd07d
+SHA1: d27c7f87f635898778b8f9967b5c49c8640366f4
+SHA256: 1027649aefbd87afca9e2e987b7c5970550ada9acb05e4c6667724a03bf815a9
+Section: php
+Priority: optional
+Multi-Arch: same
+Homepage: https://github.com/wieslawgolec/php-guard
+Description: PHP security guard extension for PHP 8.7
+ php-guard hooks dangerous functions (exec, system, shell_exec, passthru,
+ proc_open, popen, pcntl_exec, putenv, dl, assert) and eval(), logs every
+ call, and can optionally block them according to configurable POSIX
+ Extended Regular Expression rules.
+
