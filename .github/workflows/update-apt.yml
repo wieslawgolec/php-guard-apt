@@ -2,55 +2,69 @@ name: Update APT repository
 
 on:
   repository_dispatch:
-    types: [php-guard-release]   # fired by the main repo after a release
+    types: [php-guard-release]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
-  update:
+  build-and-deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
-      - name: Checkout apt repo
+      - name: Checkout apt repository
         uses: actions/checkout@v4
         with:
-          ref: gh-pages
-          fetch-depth: 0
+          ref: main
 
-      - name: Install tools
+      - name: Install APT repository tools
         run: |
           sudo apt-get update
           sudo apt-get install -y dpkg-dev apt-utils gnupg curl
 
-      - name: Fetch .deb files from the main repo release
+      - name: Download .deb files from the main repo release
         env:
-          GH_TOKEN: ${{ secrets.MAIN_REPO_TOKEN }}   # a PAT with repo read on php-guard
+          GH_TOKEN: ${{ secrets.MAIN_REPO_TOKEN }}
+          TAG: ${{ github.event.client_payload.tag }}
         run: |
           mkdir -p pool/main
-          # Replace TAG with the release you want to publish, or use "latest"
-          gh release download --repo wieslawgolec/php-guard \
-              --pattern '*.deb' --dir pool/main
+          if [ -z "$TAG" ]; then
+            echo "No tag supplied; downloading latest release."
+            gh release download --repo wieslawgolec/php-guard \
+                --pattern '*.deb' --dir pool/main
+          else
+            gh release download "$TAG" --repo wieslawgolec/php-guard \
+                --pattern '*.deb' --dir pool/main
+          fi
           ls -l pool/main
 
-      - name: Regenerate and sign APT indexes
+      - name: Generate and sign APT indexes
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-        run: bash scripts/update-repo.sh
-
-      - name: Commit and push to gh-pages
         run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "No changes to commit."
-          else
-            git commit -m "Update APT repository $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            git push
-          fi
+          mkdir -p public
+          bash scripts/update-repo.sh
+          # The script writes dists/ and pool/; copy both into the Pages artifact directory
+          cp -r dists pool public/
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
 
       - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
