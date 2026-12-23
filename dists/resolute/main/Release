@@ -1,0 +1,23 @@
+Architectures: amd64
+Codename: resolute
+Components: main
+Date: Wed, 23 Dec 2026 05:21:46 +0000
+Label: php-guard
+Origin: php-guard
+Suite: resolute
+MD5Sum:
+ d9352d153d9f13bbe6dbc0cdb7666aee              146 main/Release
+ ce12c5c61e2753b634d73909b6911878            10751 main/binary-amd64/Packages
+ 98ba8b8747b9e6889343d9ba5bed2d70             1926 main/binary-amd64/Packages.gz
+SHA1:
+ 9163f0c1b9c16b72b3ac7ccdb6ac970532d9aacf              146 main/Release
+ 01daf1d3258474b8b9deb920e44645ab027c16e7            10751 main/binary-amd64/Packages
+ 0cd27c375495034a5442480fda186d5d3362aef5             1926 main/binary-amd64/Packages.gz
+SHA256:
+ 00cd9fc8994a8c27a777b92aa1f785a5001890a23af294c519c5a48b36305a80              146 main/Release
+ 16691e8e7a887cd3bbe26bc6806faf08d5f693cfdc134e930aa4b7137c4bada4            10751 main/binary-amd64/Packages
+ f3f93e3e7b1d754bbf2e59d37a9dfcf4411764fbfdad86cec8358429b1314df7             1926 main/binary-amd64/Packages.gz
+SHA512:
+ 60b75be7fedd240999244b07834556fc5790499f820e4d328d5ab0503f978405e5300f0d5e09932b302a713e3aa586feaf9bba0ca82ef36d320f0484a1e8334b              146 main/Release
+ 0da7823196d081596f739560b0d074eb18e78b266f50e297a182702673409baf34fe1114de44445ff4f7a9e30289576fba13871f96244a463cad2568d28d4ac9            10751 main/binary-amd64/Packages
+ 52c25199c4f70f4777c444d422bd10587d1190b5a237ac86eb5124950a3bdb58a3409b16c03bdf8ddc4c82f3b94b869a42cf09aa535a661cb418bdb4a32ab132             1926 main/binary-amd64/Packages.gz
