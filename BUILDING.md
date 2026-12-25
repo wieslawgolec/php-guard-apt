@@ -1,6 +1,6 @@
 # Building from source
 
-These steps reproduce the `.deb` files published in `pool/`.
+These steps reproduce package `.deb` files published in `pool/`.
 
 ## Requirements
 
@@ -42,7 +42,7 @@ The build output is copied to `./out/`.
 ## Reproducibility
 
 The build pins `SOURCE_DATE_EPOCH` to the upstream commit timestamp
-(`1798163683` for the current tag). Fully byte-identical output is a goal,
+(`1798177968` for the current tag). Fully byte-identical output is a goal,
 not a current guarantee; known non-determinism (if any) is noted in the
 release entry in [CHANGELOG.md](CHANGELOG.md).
 
@@ -55,9 +55,10 @@ grep php8.6-guard_ SHA256SUMS
 
 ## Build inputs
 
-| Item                | Value                                      |
-|---------------------|--------------------------------------------|
-| Upstream commit     | `c1d455d754240017af568b682e557ccb92662605` |
-| Ubuntu release      | 22.04 / 24.04 / 26.04 (per suite)          |
-| Architecture        | amd64                                      |
-| SOURCE_DATE_EPOCH   | 1798163683                                 |
+| Item                | Value                                               |
+|---------------------|-----------------------------------------------------|
+| Upstream commit     | `47108b27f9bdaedd0c1a63fa9c49805555c46657`                               |
+| Upstream tag        | `v0.0.1-alpha`                                  |
+| Ubuntu release      | 22.04 / 24.04 / 26.04 (per suite)                   |
+| Architecture        | amd64                                               |
+| SOURCE_DATE_EPOCH   | `1798177968` (2026-12-25T05:52:48Z) |
