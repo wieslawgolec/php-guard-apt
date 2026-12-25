@@ -8,4 +8,4 @@ Homepage: https://github.com/wieslawgolec/php-guard
 Standards-Version: 4.6.2
 Build-Depends: php8.0-dev, build-essential
 Files:
- fed56b7dd5013162f7d3bdb00c5798f5db3e7a8a8364cc9951633c86055712b2 22542 php8.0-guard_0.0.1-1+ubuntu24.04.tar.gz
+ 8a3a488cda305156711bc221006f096f6b774f3aeae2ec2caf06b593fcb5bba2 22543 php8.0-guard_0.0.1-1+ubuntu24.04.tar.gz
