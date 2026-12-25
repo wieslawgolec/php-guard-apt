@@ -16,7 +16,7 @@
 # Templates and the tokens they consume:
 #   docs/templates/BUILDING.md.tmpl
 #       scalars: {{UPSTREAM_TAG}} {{UPSTREAM_COMMIT}}
-#                {{SOURCE_DATE_EPOCH}} {{SOURCE_DATE_EPOCH_ISO}} {{BUILT_ON}}
+#                {{SOURCE_DATE_EPOCH}} {{SOURCE_DATE_EPOCH_ISO}} {{UPSTREAM_BUILT_ON}}
 #   docs/templates/PROVENANCE.md.tmpl
 #       scalar + block: {{PACKAGE_ROWS}}        (7-column table)
 #   docs/templates/README.md.tmpl
@@ -31,7 +31,7 @@ set -euo pipefail
 : "${UPSTREAM_TAG:?UPSTREAM_TAG env var is required}"
 : "${UPSTREAM_COMMIT:?UPSTREAM_COMMIT env var is required}"
 : "${SOURCE_DATE_EPOCH:?SOURCE_DATE_EPOCH env var is required}"
-: "${BUILT_ON:?missing BUILT_ON}"
+: "${UPSTREAM_BUILT_ON:?missing UPSTREAM_BUILT_ON}"
 
 if ! [[ "$SOURCE_DATE_EPOCH" =~ ^[0-9]+$ ]]; then
   echo "ERROR: SOURCE_DATE_EPOCH must be a Unix timestamp, got: $SOURCE_DATE_EPOCH" >&2
@@ -41,7 +41,7 @@ fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-export UPSTREAM_TAG UPSTREAM_COMMIT SOURCE_DATE_EPOCH BUILT_ON
+export UPSTREAM_TAG UPSTREAM_COMMIT SOURCE_DATE_EPOCH UPSTREAM_BUILT_ON
 export SOURCE_DATE_EPOCH_ISO="$(date -u -d "@${SOURCE_DATE_EPOCH}" +%FT%TZ 2>/dev/null || echo unknown)"
 
 # --- codename mapping --------------------------------------------------------
@@ -73,7 +73,7 @@ if [[ -f SHA256SUMS ]]; then
     # PROVENANCE.md — 7 columns
     printf '| %s | %s | %s | %s | %s | %s | `tools/package.sh` |\n' \
       "$ver" "$(codename "$ver")" "$arch" \
-      "$UPSTREAM_TAG" "$UPSTREAM_COMMIT" "$BUILT_ON" \
+      "$UPSTREAM_TAG" "$UPSTREAM_COMMIT" "$UPSTREAM_BUILT_ON" \
       >> "$rows_file"
 
     # README.md — 3 columns
@@ -120,7 +120,7 @@ render() {
     }
 
     BEGIN {
-      split("UPSTREAM_TAG UPSTREAM_COMMIT SOURCE_DATE_EPOCH SOURCE_DATE_EPOCH_ISO BUILT_ON", keys, " ")
+      split("UPSTREAM_TAG UPSTREAM_COMMIT SOURCE_DATE_EPOCH SOURCE_DATE_EPOCH_ISO UPSTREAM_BUILT_ON", keys, " ")
       for (i in keys) val[keys[i]] = ENVIRON[keys[i]]
 
       val["PACKAGE_ROWS"]        = load_file(ENVIRON["PACKAGE_ROWS_FILE"])
@@ -164,7 +164,7 @@ require_placeholder() {
 require_placeholder docs/templates/BUILDING.md.tmpl   '{{UPSTREAM_COMMIT}}'
 require_placeholder docs/templates/BUILDING.md.tmpl   '{{UPSTREAM_TAG}}'
 require_placeholder docs/templates/BUILDING.md.tmpl   '{{SOURCE_DATE_EPOCH}}'
-require_placeholder docs/templates/BUILDING.md.tmpl   '{{BUILT_ON}}'
+require_placeholder docs/templates/BUILDING.md.tmpl   '{{UPSTREAM_BUILT_ON}}'
 require_placeholder docs/templates/PROVENANCE.md.tmpl '{{PACKAGE_ROWS}}'
 require_placeholder docs/templates/README.md.tmpl     '{{README_PACKAGE_ROWS}}'
 
@@ -174,4 +174,4 @@ render docs/templates/BUILDING.md.tmpl   BUILDING.md
 render docs/templates/PROVENANCE.md.tmpl PROVENANCE.md
 render docs/templates/README.md.tmpl     README.md
 
-echo "all docs regenerated for ${UPSTREAM_TAG} (${UPSTREAM_COMMIT}) built on ${BUILT_ON}, SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
+echo "all docs regenerated for ${UPSTREAM_TAG} (${UPSTREAM_COMMIT}) built on ${UPSTREAM_BUILT_ON}, SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
