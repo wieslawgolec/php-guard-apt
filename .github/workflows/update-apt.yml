@@ -41,11 +41,13 @@ jobs:
           if [ -z "$TAG" ]; then
             echo "No tag supplied; downloading from the latest release."
             gh release download --repo wieslawgolec/php-guard \
-              --pattern '*.deb' --dir incoming --clobber
+              --pattern '*.deb' --pattern '*.dsc' --pattern '*.tar.*' \
+              --dir incoming --clobber
           else
             echo "Downloading from release $TAG."
             gh release download "$TAG" --repo wieslawgolec/php-guard \
-              --pattern '*.deb' --dir incoming --clobber
+              --pattern '*.deb' --pattern '*.dsc' --pattern '*.tar.*' \
+              --dir incoming --clobber
           fi
           ls -l incoming
 
