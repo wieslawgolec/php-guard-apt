@@ -98,7 +98,7 @@ jobs:
           cat SHA256SUMS
 
       - name: Regenerate docs
-        run: bash tools/generate-docs.sh
+        run: bash scripts/generate-docs.sh
         env:
           UPSTREAM_TAG:    ${{ github.event.client_payload.tag }}
           UPSTREAM_COMMIT: ${{ github.event.client_payload.commit }}
