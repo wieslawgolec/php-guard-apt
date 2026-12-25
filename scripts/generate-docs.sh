@@ -164,7 +164,6 @@ require_placeholder() {
 require_placeholder docs/templates/BUILDING.md.tmpl   '{{UPSTREAM_COMMIT}}'
 require_placeholder docs/templates/BUILDING.md.tmpl   '{{UPSTREAM_TAG}}'
 require_placeholder docs/templates/BUILDING.md.tmpl   '{{SOURCE_DATE_EPOCH}}'
-require_placeholder docs/templates/BUILDING.md.tmpl   '{{UPSTREAM_BUILT_ON}}'
 require_placeholder docs/templates/PROVENANCE.md.tmpl '{{PACKAGE_ROWS}}'
 require_placeholder docs/templates/README.md.tmpl     '{{README_PACKAGE_ROWS}}'
 
