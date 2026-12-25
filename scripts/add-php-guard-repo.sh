@@ -3,8 +3,9 @@ set -euo pipefail
 
 REPO_URL="https://wieslawgolec.github.io/php-guard-apt"
 KEY_URL="${REPO_URL}/KEY.gpg"
-KEYRING="/usr/share/keyrings/php-guard.gpg"
+KEYRING="/etc/apt/keyrings/php-guard.gpg"
 LIST_FILE="/etc/apt/sources.list.d/php-guard.list"
+EXPECTED_FINGERPRINT="83A9447CFD128D8AC1782BEB02C16DC0E54DFF6C"
 
 if [[ $EUID -ne 0 ]]; then
   echo "Please run as root: sudo $0" >&2
@@ -38,15 +39,25 @@ if ! command -v gpg >/dev/null 2>&1; then
   apt-get update && apt-get install -y gnupg
 fi
 
-# --- Download and install the key ---
+# --- Download and verify the key ---
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 echo "Downloading key: $KEY_URL"
 curl -fsSL "$KEY_URL" -o "$tmp/KEY.gpg"
 
-mkdir -p /usr/share/keyrings
-# dearmor if the file is ASCII-armored; otherwise install as-is
+# Verify fingerprint before installing
+ACTUAL=$(gpg --with-colons --import-options show-only --import "$tmp/KEY.gpg" 2>/dev/null \
+  | awk -F: '/^fpr:/ {print $10; exit}')
+
+if [[ "$ACTUAL" != "$EXPECTED_FINGERPRINT" ]]; then
+  echo "Fingerprint mismatch: expected $EXPECTED_FINGERPRINT, got $ACTUAL" >&2
+  exit 1
+fi
+echo "Fingerprint verified: $ACTUAL"
+
+# Install keyring
+sudo install -d -m 0755 /etc/apt/keyrings
 if gpg --dearmor < "$tmp/KEY.gpg" > "$tmp/keyring.gpg" 2>/dev/null; then
   install -m 0644 "$tmp/keyring.gpg" "$KEYRING"
 else
@@ -54,7 +65,7 @@ else
 fi
 echo "Installed keyring: $KEYRING"
 
-# --- Write the sources entry (single bracket block, space-separated options) ---
+# --- Write the sources entry ---
 echo "Writing $LIST_FILE"
 cat > "$LIST_FILE" <<EOF
 deb [signed-by=${KEYRING} arch=${ARCH}] ${REPO_URL} ${SUITE} main
@@ -66,3 +77,4 @@ echo "Running apt update..."
 apt-get update
 
 echo "Done. php-guard-apt is configured for suite '$SUITE' (${ARCH})."
+echo "Install with: apt-get install php8.6-guard   # or the version matching your PHP"
