@@ -28,8 +28,8 @@ php-guard is a PHP extension that hooks a set of dangerous functions (`exec`, `s
 
 | Ubuntu release | Codename  | Architecture | Status     |
 |----------------|-----------|--------------|------------|
-| 24.04          | noble     | amd64        | supported  |
 | 22.04          | jammy     | amd64        | supported  |
+| 24.04          | noble     | amd64        | supported  |
 | 26.04          | resolute  | amd64        | supported  |
 
 Releases are dropped when upstream `php-guard` stops supporting them or when
@@ -61,7 +61,7 @@ Expected fingerprint:
 Then add the repository (replace `noble` with your release codename: `jammy`, `noble`, or `resolute`):
 
 ```bash
-echo "deb [signed-by=/etc/apt/keyrings/php-guard.gpg] \
+echo "deb [signed-by=/etc/apt/keyrings/php-guard.gpg arch=amd64] \
 https://wieslawgolec.github.io/php-guard-apt noble main" \
   | sudo tee /etc/apt/sources.list.d/php-guard.list
 sudo apt-get update
