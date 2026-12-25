@@ -7,9 +7,45 @@ from. It is updated as part of every release (see `CHANGELOG.md`).
 
 | APT version                  | Ubuntu codename | Architecture | Upstream tag   | Upstream commit                          | Built on   | Build script          |
 |------------------------------|-----------------|--------------|----------------|------------------------------------------|------------|-----------------------|
-| 0.0.1-1+ubuntu22.04          | jammy           | amd64        | v0.0.1-alpha   | c1d455d754240017af568b682e557ccb92662605 | 2026-12-25 | `tools/package.sh`    |
-| 0.0.1-1+ubuntu24.04          | noble           | amd64        | v0.0.1-alpha   | c1d455d754240017af568b682e557ccb92662605 | 2026-12-25 | `tools/package.sh`    |
-| 0.0.1-1+ubuntu26.04          | resolute        | amd64        | v0.0.1-alpha   | c1d455d754240017af568b682e557ccb92662605 | 2026-12-25 | `tools/package.sh`    |
+| 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
+| 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:11:52Z | `tools/package.sh` |
 
 Each PHP version produces a separate binary package (`php7.0-guard` through `php8.7-guard`). All share the same upstream commit and packaging revision.
 
