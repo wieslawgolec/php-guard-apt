@@ -16,7 +16,7 @@
 # Templates and the tokens they consume:
 #   docs/templates/BUILDING.md.tmpl
 #       scalars: {{UPSTREAM_TAG}} {{UPSTREAM_COMMIT}}
-#                {{SOURCE_DATE_EPOCH}} {{SOURCE_DATE_EPOCH_ISO}} {{BUILT_ON}}
+#                {{SOURCE_DATE_EPOCH}} {{SOURCE_DATE_EPOCH_ISO}} {{UPSTREAM_BUILT_ON}}
 #   docs/templates/PROVENANCE.md.tmpl
 #       scalar + block: {{PACKAGE_ROWS}}        (7-column, deduped by content)
 #   docs/templates/README.md.tmpl
@@ -122,7 +122,7 @@ if [[ -f SHA256SUMS ]]; then
 
     # PROVENANCE: dedupe by full row content. The 13 PHP variants of the same
     # apt version produce the same row, so they collapse to one.
-    prov_row="| ${ver} | $(codename "$ver") | ${arch} | ${UPSTREAM_TAG} | ${UPSTREAM_COMMIT} | ${BUILT_ON} | \`tools/package.sh\` |"
+    prov_row="| ${ver} | $(codename "$ver") | ${arch} | ${UPSTREAM_TAG} | ${UPSTREAM_COMMIT} | ${UPSTREAM_BUILT_ON} | \`tools/package.sh\` |"
     if [[ -z "${seen_prov[$prov_row]:-}" ]]; then
       seen_prov[$prov_row]=1
       printf '%s\n' "$prov_row" >> "$rows_file"
