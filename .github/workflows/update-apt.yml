@@ -105,7 +105,7 @@ jobs:
           UPSTREAM_BUILT_ON: ${{ github.event.client_payload.built_on }}
           SOURCE_DATE_EPOCH: ${{ github.event.client_payload.source_date_epoch }}
 
-      - name: Commit pool and SHA256SUMS back to main
+      - name: Commit pool,SHA256SUMS and docs back to main
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -113,7 +113,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: refresh packages and docs for ${UPSTREAM_TAG} [skip ci]"
+            git commit -m "chore: refresh packages and docs [skip ci]"
             git push
           fi
 
