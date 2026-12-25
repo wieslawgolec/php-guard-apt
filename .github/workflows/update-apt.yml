@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write     # commit pool/ and dists/ back to main
+  contents: write     # commit pool/ and SHA256SUMS back to main
   pages: write
   id-token: write
 
@@ -32,7 +32,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y dpkg-dev apt-utils gnupg curl
 
-      - name: Download .deb files from the php-guard release
+      - name: Download packages from the php-guard release
         env:
           GH_TOKEN: ${{ secrets.MAIN_REPO_TOKEN }}
           TAG: ${{ github.event.client_payload.tag }}
@@ -41,21 +41,22 @@ jobs:
           if [ -z "$TAG" ]; then
             echo "No tag supplied; downloading from the latest release."
             gh release download --repo wieslawgolec/php-guard \
-              --pattern '*.deb' --pattern '*.dsc' --pattern '*.tar.*' \
+              --pattern '*.deb' --pattern '*.dsc' --pattern '*.tar.gz' \
               --dir incoming --clobber
           else
             echo "Downloading from release $TAG."
             gh release download "$TAG" --repo wieslawgolec/php-guard \
-              --pattern '*.deb' --pattern '*.dsc' --pattern '*.tar.*' \
+              --pattern '*.deb' --pattern '*.dsc' --pattern '*.tar.gz' \
               --dir incoming --clobber
           fi
           ls -l incoming
 
-      - name: Route .deb files into per-suite pools
+      - name: Route packages into per-suite pools
         run: |
           shopt -s nullglob
           found=0
-          for f in incoming/*.deb; do
+          for f in incoming/*.{deb,dsc,tar.gz}; do
+            [[ -f "$f" ]] || continue
             found=1
             base=$(basename "$f")
             if [[ "$base" =~ \+ubuntu([0-9]+\.[0-9]+) ]]; then
@@ -75,7 +76,7 @@ jobs:
             echo "  $base -> pool/$suite/main/"
           done
           if [ "$found" = "0" ]; then
-            echo "ERROR: no .deb files were downloaded." >&2
+            echo "ERROR: no packages were downloaded." >&2
             exit 1
           fi
 
@@ -90,15 +91,21 @@ jobs:
             bash scripts/update-repo.sh "$suite"
           done
 
-      - name: Commit pool back to main
+      - name: Regenerate SHA256SUMS
+        run: |
+          bash scripts/gen-checksums.sh
+          echo "=== SHA256SUMS ==="
+          cat SHA256SUMS
+
+      - name: Commit pool and SHA256SUMS back to main
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add pool
+          git add pool SHA256SUMS
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Add .deb files for release ${{ github.event.client_payload.tag }}"
+            git commit -m "Add packages and update SHA256SUMS for release ${{ github.event.client_payload.tag }}"
             git push
           fi
 
@@ -107,6 +114,7 @@ jobs:
           mkdir -p public
           cp -r dists pool public/
           cp KEY.gpg public/KEY.gpg
+          cp SHA256SUMS public/SHA256SUMS
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
