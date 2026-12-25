@@ -97,15 +97,23 @@ jobs:
           echo "=== SHA256SUMS ==="
           cat SHA256SUMS
 
+      - name: Regenerate docs
+        run: bash tools/generate-docs.sh
+        env:
+          UPSTREAM_TAG:    ${{ github.event.client_payload.tag }}
+          UPSTREAM_COMMIT: ${{ github.event.client_payload.commit }}
+          UPSTREAM_BUILT_ON: ${{ github.event.client_payload.built_on }}
+          SOURCE_DATE_EPOCH: ${{ github.event.client_payload.source_date_epoch }}
+
       - name: Commit pool and SHA256SUMS back to main
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add pool SHA256SUMS
+          git add pool SHA256SUMS PROVENANCE.md BUILDING.md README.md
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Add packages and update SHA256SUMS for release ${{ github.event.client_payload.tag }}"
+            git commit -m "chore: refresh packages and docs for ${UPSTREAM_TAG} [skip ci]"
             git push
           fi
 
@@ -120,7 +128,7 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: public
 
