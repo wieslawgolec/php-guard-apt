@@ -8,8 +8,11 @@ from. It is updated as part of every release (see `CHANGELOG.md`).
 | APT version                  | Ubuntu codename | Architecture | Upstream tag   | Upstream commit                          | Built on   | Build script          |
 |------------------------------|-----------------|--------------|----------------|------------------------------------------|------------|-----------------------|
 | 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:33:30Z | `tools/package.sh` |
+| 0.0.2-1+ubuntu22.04 | jammy | amd64 | v0.0.2-alpha | 2e95ec1e775cb9db95f134551701e74d13d36187 | 2026-12-28T06:56:33Z | `tools/package.sh` |
 | 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:33:30Z | `tools/package.sh` |
+| 0.0.2-1+ubuntu24.04 | noble | amd64 | v0.0.2-alpha | 2e95ec1e775cb9db95f134551701e74d13d36187 | 2026-12-28T06:56:33Z | `tools/package.sh` |
 | 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:33:30Z | `tools/package.sh` |
+| 0.0.2-1+ubuntu26.04 | resolute | amd64 | v0.0.2-alpha | 2e95ec1e775cb9db95f134551701e74d13d36187 | 2026-12-28T06:56:33Z | `tools/package.sh` |
 
 Each PHP version produces a separate binary package (`php7.0-guard` through `php8.7-guard`). All share the same upstream commit and packaging revision.
 
