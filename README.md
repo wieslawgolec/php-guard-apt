@@ -126,6 +126,7 @@ Each published package corresponds to a specific upstream commit:
 
 | APT package version          | Upstream tag     | Built from                          |
 |------------------------------|------------------|-------------------------------------|
+| 0.0.1-1+ubuntu2X.04 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 |
 | 0.0.2-1+ubuntu2X.04 | v0.0.2-alpha | 2e95ec1e775cb9db95f134551701e74d13d36187 |
 
 Source packages are published alongside binaries so `apt-get source php8.6-guard` (or `php-guard`) works. See [PROVENANCE.md](PROVENANCE.md) for the full mapping and build inputs.
