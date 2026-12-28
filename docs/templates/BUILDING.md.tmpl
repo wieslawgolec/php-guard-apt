@@ -14,10 +14,10 @@ These steps reproduce package `.deb` files published in `pool/`.
 ```bash
 git clone https://github.com/wieslawgolec/php-guard.git
 cd php-guard
-git checkout v0.0.1-alpha   # or the commit listed in PROVENANCE.md
+git checkout v0.0.2-alpha   # or the commit listed in PROVENANCE.md
 
 # Build a single PHP version (example: 8.6)
-export VERSION=0.0.1
+export VERSION=0.0.2
 export UBUNTU_RELEASE=24.04
 ./tools/package.sh 8.6
 ```
