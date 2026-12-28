@@ -42,7 +42,7 @@ The build output is copied to `./out/`.
 ## Reproducibility
 
 The build pins `SOURCE_DATE_EPOCH` to the upstream commit timestamp
-(`1798177968` for the current tag). Fully byte-identical output is a goal,
+(`1798440780` for the current tag). Fully byte-identical output is a goal,
 not a current guarantee; known non-determinism (if any) is noted in the
 release entry in [CHANGELOG.md](CHANGELOG.md).
 
@@ -57,8 +57,8 @@ grep php8.6-guard_ SHA256SUMS
 
 | Item                | Value                                               |
 |---------------------|-----------------------------------------------------|
-| Upstream commit     | `47108b27f9bdaedd0c1a63fa9c49805555c46657`                               |
-| Upstream tag        | `v0.0.1-alpha`                                  |
+| Upstream commit     | `2e95ec1e775cb9db95f134551701e74d13d36187`                               |
+| Upstream tag        | `v0.0.2-alpha`                                  |
 | Ubuntu release      | 22.04 / 24.04 / 26.04 (per suite)                   |
 | Architecture        | amd64                                               |
-| SOURCE_DATE_EPOCH   | `1798177968` (2026-12-25T05:52:48Z) |
+| SOURCE_DATE_EPOCH   | `1798440780` (2026-12-28T06:53:00Z) |
