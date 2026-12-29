@@ -14,10 +14,10 @@ These steps reproduce package `.deb` files published in `pool/`.
 ```bash
 git clone https://github.com/wieslawgolec/php-guard.git
 cd php-guard
-git checkout v0.0.2-alpha   # or the commit listed in PROVENANCE.md
+git checkout v0.0.3-alpha   # or the commit listed in PROVENANCE.md
 
 # Build a single PHP version (example: 8.6)
-export VERSION=0.0.2
+export VERSION=0.0.3
 export UBUNTU_RELEASE=24.04
 ./tools/package.sh 8.6
 ```
@@ -42,7 +42,7 @@ The build output is copied to `./out/`.
 ## Reproducibility
 
 The build pins `SOURCE_DATE_EPOCH` to the upstream commit timestamp
-(`1798440780` for the current tag). Fully byte-identical output is a goal,
+(`1798513907` for the current tag). Fully byte-identical output is a goal,
 not a current guarantee; known non-determinism (if any) is noted in the
 release entry in [CHANGELOG.md](CHANGELOG.md).
 
@@ -57,8 +57,8 @@ grep php8.6-guard_ SHA256SUMS
 
 | Item                | Value                                               |
 |---------------------|-----------------------------------------------------|
-| Upstream commit     | `2e95ec1e775cb9db95f134551701e74d13d36187`                               |
-| Upstream tag        | `v0.0.2-alpha`                                  |
+| Upstream commit     | `02090d81eff6c6902f1140bf734526ac5f6e6630`                               |
+| Upstream tag        | `v0.0.3-alpha`                                  |
 | Ubuntu release      | 22.04 / 24.04 / 26.04 (per suite)                   |
 | Architecture        | amd64                                               |
-| SOURCE_DATE_EPOCH   | `1798440780` (2026-12-28T06:53:00Z) |
+| SOURCE_DATE_EPOCH   | `1798513907` (2026-12-29T03:11:47Z) |
