@@ -45,14 +45,23 @@ these steps automatically:
 
 `.github/workflows/nightly.yml` runs every night and on demand. It builds the
 tip of the upstream `main` branch for every PHP version and Ubuntu release and
-publishes the result to the `<codename>-unstable` suites:
+publishes the result to the `<codename>-unstable` suites — but only when
+upstream actually changed:
 
+- `scripts/nightly-changed.sh` compares the upstream commit with
+  `nightly-state.env` (the commit of the currently published build, committed
+  next to its packages). Unchanged upstream → the run stops after the prepare
+  job: no build, no commit, no Pages deployment. Manual runs can force a
+  build with the `force` input.
 - `scripts/nightly-version.sh` derives the version from the upstream version in
   `guard.c` and the latest stable release (see the README's "Daily builds"
   section for the scheme).
 - `scripts/route-packages.sh --channel unstable` removes the previous daily
   build before copying the new one and refuses incomplete or mixed sets.
-- If any build job fails, nothing is published and yesterday's build stays.
+- `nightly-state.env` is updated in the same commit as the packages, so a run
+  that fails before publishing does not advance the state and the next run
+  retries.
+- If any build job fails, nothing is published and the previous build stays.
 
 Do not add daily builds to the stable suites or keep more than one daily build
 in the repository: each build is about 6 MB of packages committed to git, and

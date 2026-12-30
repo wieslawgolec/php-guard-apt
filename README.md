@@ -94,11 +94,13 @@ apt-cache policy php-guard
 
 ## Daily builds (unstable)
 
-Every night the latest upstream `main` branch of `php-guard` is built and
-published to a separate suite per Ubuntu release. The suites hold **exactly
-one build**: each nightly run replaces the previous one, so the repository
-never accumulates daily builds. Use them to test the next release before it
-is tagged; they are unsupported and may be broken.
+Whenever the upstream `main` branch of `php-guard` changes, a build of it is
+published to a separate suite per Ubuntu release. The repository is checked
+every night, but on a day when upstream is unchanged nothing is built and
+nothing is committed — a new build appears exactly when there is new code.
+The suites hold **exactly one build**: each publish replaces the previous
+one, so the repository never accumulates daily builds. Use them to test the
+next release before it is tagged; they are unsupported and may be broken.
 
 ### Version scheme
 

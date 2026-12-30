@@ -14,10 +14,11 @@ Each PHP version produces a separate binary package (`php7.0-guard` through `php
 
 ## Daily builds (unstable)
 
-Daily builds are built every night from the tip of the upstream `main` branch
-and published to the `jammy-unstable`, `noble-unstable` and `resolute-unstable`
-suites. Only the newest build is kept: each nightly run removes the previous
-one before publishing, so this table lists exactly one build. There is no
+Daily builds are built from the tip of the upstream `main` branch whenever it
+changes (the repository checks daily; an unchanged upstream produces no build)
+and are published to the `jammy-unstable`, `noble-unstable` and
+`resolute-unstable` suites. Only the newest build is kept: each publish
+removes the previous one, so this table lists exactly one build. There is no
 upstream tag — the commit is the identity of the build.
 
 | APT version                  | Ubuntu codename | Upstream commit                          | Built on   | Build script          |

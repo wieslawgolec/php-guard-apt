@@ -139,6 +139,43 @@ MSG="a malformed date is rejected"
 check bash -c "! bash scripts/nightly-version.sh --repo-root '$R' --upstream-version 0.0.4-alpha --date 2026-12-31 2>/dev/null"
 
 # ===========================================================================
+echo "=== nightly-state.sh / nightly-changed.sh ==="
+# ===========================================================================
+R="$(new_repo state)"
+SHA_A=1111111111111111111111111111111111111111
+SHA_B=2222222222222222222222222222222222222222
+
+MSG="show on a fresh repository reports no build"
+check bash -c "test \"\$(bash scripts/nightly-state.sh show --repo-root '$R' | sort -u | tr '\n' ' ')\" = 'nightly_last_build= nightly_last_commit= nightly_last_date= nightly_last_version= '"
+MSG="update writes the state and show reads it back"
+check bash -c "bash scripts/nightly-state.sh update --repo-root '$R' --commit $SHA_A --version 0.0.4~git20261231.1 --date 20261231 --build 1 >/dev/null && bash scripts/nightly-state.sh show --repo-root '$R' | grep -qx 'nightly_last_commit=$SHA_A' && bash scripts/nightly-state.sh show --repo-root '$R' | grep -qx 'nightly_last_version=0.0.4~git20261231.1'"
+MSG="the state file is valid shell (sourceable) and leaves no temp file behind"
+check bash -c "bash -n '$R/nightly-state.env' && grep -qx 'NIGHTLY_LAST_COMMIT=$SHA_A' '$R/nightly-state.env' && ! ls '$R'/nightly-state.env.tmp.* >/dev/null 2>&1"
+MSG="update rejects a short commit sha"
+check bash -c "! bash scripts/nightly-state.sh update --repo-root '$R' --commit abc123 --version 0.0.4~git20261231.1 --date 20261231 --build 1 >/dev/null 2>&1"
+MSG="update rejects a release version (no git date/build)"
+check bash -c "! bash scripts/nightly-state.sh update --repo-root '$R' --commit $SHA_A --version 0.0.4-1 --date 20261231 --build 1 >/dev/null 2>&1"
+MSG="update rejects a malformed date"
+check bash -c "! bash scripts/nightly-state.sh update --repo-root '$R' --commit $SHA_A --version 0.0.4~git20261231.1 --date 2026-12-31 --build 1 >/dev/null 2>&1"
+
+R2="$(new_repo state-fresh)"   # no nightly-state.env yet
+MSG="no state recorded yet -> build"
+check bash -c "bash scripts/nightly-changed.sh --repo-root '$R2' --head-commit $SHA_A --print-metadata | grep -qx 'build_needed=true' && bash scripts/nightly-changed.sh --repo-root '$R2' --head-commit $SHA_A --print-metadata | grep -qx 'reason=no daily build recorded yet'"
+bash scripts/nightly-state.sh update --repo-root "$R" --commit "$SHA_A" --version 0.0.4~git20261231.1 --date 20261231 --build 1 >/dev/null
+INCOMING="$WORK/incoming-state"; make_set "$INCOMING" "0.0.4~git20261231.1"
+(cd "$R" && bash scripts/route-packages.sh --channel unstable "$INCOMING" >/dev/null)
+MSG="same upstream commit and packages present -> no build (this is the 'no daily commit' case)"
+check bash -c "bash scripts/nightly-changed.sh --repo-root '$R' --head-commit $SHA_A | grep -q '^false$'"
+MSG="different upstream commit -> build"
+check bash -c "bash scripts/nightly-changed.sh --repo-root '$R' --head-commit $SHA_B --print-metadata | grep -qx 'reason=upstream changed: 111111111111 -> 222222222222'"
+MSG="--force builds even when nothing changed"
+check bash -c "bash scripts/nightly-changed.sh --repo-root '$R' --head-commit $SHA_A --force --print-metadata | grep -qx 'build_needed=true'"
+MSG="state present but the unstable pools are empty -> build (self-heal)"
+check bash -c "mv '$R'/pool/*-unstable/main/*.deb '$WORK/' && bash scripts/nightly-changed.sh --repo-root '$R' --head-commit $SHA_A --print-metadata | grep -qx 'build_needed=true' && mv '$WORK'/*.deb '$R/pool/noble-unstable/main/'"
+MSG="a malformed head commit is rejected"
+check bash -c "! bash scripts/nightly-changed.sh --repo-root '$R' --head-commit not-a-sha 2>/dev/null"
+
+# ===========================================================================
 echo "=== route-packages.sh ==="
 # ===========================================================================
 R="$(new_repo rp)"
