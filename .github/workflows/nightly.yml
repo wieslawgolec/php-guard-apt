@@ -1,0 +1,284 @@
+name: Nightly build (unstable)
+
+# Builds the tip of the upstream php-guard `main` branch every night and
+# publishes it to the daily-build suites <codename>-unstable
+# (jammy-unstable, noble-unstable, resolute-unstable).
+#
+# One build per day, replaced by the next run:
+#   - scripts/nightly-version.sh derives the version (date + build number)
+#     from the upstream version in guard.c and the last stable release;
+#   - every PHP version is built from the same upstream commit;
+#   - scripts/route-packages.sh --channel unstable removes the previous daily
+#     build before the new one is copied into pool/<codename>-unstable/main/.
+#
+# If any build job fails the publish job does not run and yesterday's build
+# stays available. Re-running the workflow on the same day increases the build
+# number instead of overwriting the published build with the same version.
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # 02:00 UTC, daily
+  workflow_dispatch: {} # manual run from the Actions tab
+
+permissions:
+  contents: write # commit pool/ and SHA256SUMS back to main
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPO: wieslawgolec/php-guard
+  UPSTREAM_REF: main
+  # Suffix of the daily-build suites; keep in sync with the scripts' default.
+  POCKET: unstable
+
+jobs:
+  prepare:
+    name: Resolve upstream commit and daily-build version
+    runs-on: ubuntu-latest
+    outputs:
+      nightly_version: ${{ steps.version.outputs.nightly_version }}
+      nightly_base: ${{ steps.version.outputs.nightly_base }}
+      nightly_date: ${{ steps.version.outputs.nightly_date }}
+      nightly_build: ${{ steps.version.outputs.nightly_build }}
+      nightly_scheme: ${{ steps.version.outputs.nightly_scheme }}
+      stable_latest: ${{ steps.version.outputs.stable_latest }}
+      guard_version: ${{ steps.version.outputs.guard_version }}
+      upstream_commit: ${{ steps.upstream.outputs.upstream_commit }}
+      source_date_epoch: ${{ steps.upstream.outputs.source_date_epoch }}
+      built_on: ${{ steps.upstream.outputs.built_on }}
+
+    steps:
+      - name: Checkout apt repository
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Checkout upstream php-guard
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          fetch-depth: 1
+          path: upstream
+
+      - name: Compute the daily-build version
+        id: version
+        run: |
+          GUARD_VERSION="$(sed -n 's/^#define GUARD_VERSION "\(.*\)"$/\1/p' upstream/guard.c | head -n 1)"
+          if [ -z "$GUARD_VERSION" ]; then
+            echo "::error::GUARD_VERSION not found in upstream/guard.c"
+            exit 1
+          fi
+          echo "guard_version=$GUARD_VERSION" >> "$GITHUB_OUTPUT"
+          bash scripts/nightly-version.sh \
+            --upstream-version "$GUARD_VERSION" \
+            --repo-root . \
+            --pocket "$POCKET" \
+            --print-metadata >> "$GITHUB_OUTPUT"
+          echo "Upstream version: $GUARD_VERSION"
+          bash scripts/nightly-version.sh \
+            --upstream-version "$GUARD_VERSION" \
+            --repo-root . \
+            --pocket "$POCKET" \
+            --print-metadata
+
+      - name: Record the upstream commit
+        id: upstream
+        run: |
+          cd upstream
+          commit="$(git rev-parse HEAD)"
+          sde="$(git log -1 --format=%ct)"
+          echo "upstream_commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "source_date_epoch=$sde" >> "$GITHUB_OUTPUT"
+          echo "built_on=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
+          echo "Building $commit ($(git log -1 --format=%s))"
+
+  build:
+    name: package (PHP ${{ matrix.php }} on ${{ matrix.os }})
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep in sync with .github/workflows/release-packages.yml upstream:
+        # every PHP version that has a package in the stable suites.
+        os:
+          - ubuntu-22.04
+          - ubuntu-24.04
+          - ubuntu-26.04
+        php:
+          - '7.0'
+          - '7.1'
+          - '7.2'
+          - '7.3'
+          - '7.4'
+          - '8.0'
+          - '8.1'
+          - '8.2'
+          - '8.3'
+          - '8.4'
+          - '8.5'
+          - '8.6'
+          - '8.7'
+
+    env:
+      UBUNTU_RELEASE: ${{ matrix.os == 'ubuntu-22.04' && '22.04' || matrix.os == 'ubuntu-24.04' && '24.04' || '26.04' }}
+      # Passed to tools/package.sh as VERSION. No '-' inside: package.sh cuts
+      # the version at the first hyphen.
+      VERSION: ${{ needs.prepare.outputs.nightly_version }}
+      SOURCE_DATE_EPOCH: ${{ needs.prepare.outputs.source_date_epoch }}
+      DEB_REV: "1"
+
+    steps:
+      - name: Checkout upstream php-guard at the resolved commit
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ needs.prepare.outputs.upstream_commit }}
+          fetch-depth: 1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential debhelper dh-php \
+            ca-certificates gnupg
+
+      - name: Set up PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: none
+          tools: phpize
+
+      - name: Ensure php-common tools are present
+        run: |
+          # phpquery (from php-common) is used by the maintainer scripts.
+          if ! command -v phpquery >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y php${{ matrix.php }}-common
+          fi
+
+      - name: Build and package
+        run: |
+          bash tools/package.sh --source ${{ matrix.php }}
+          ls -l pkg/
+
+      - name: Verify built .deb package
+        run: bash tests/check-deb.sh pkg/*.deb "${{ matrix.php }}"
+
+      - name: Verify the package carries the daily-build version
+        run: |
+          expected="${VERSION}-${DEB_REV}+ubuntu${UBUNTU_RELEASE}"
+          actual="$(dpkg-deb -f pkg/*.deb Version)"
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::package version is '$actual', expected '$expected'"
+            exit 1
+          fi
+          echo "package version: $actual"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: packages-php${{ matrix.php }}-${{ matrix.os }}
+          path: |
+            pkg/*.deb
+            pkg/*.dsc
+            pkg/*.tar.gz
+
+  publish:
+    name: Publish the daily build to the unstable suites
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout apt repository
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Install APT tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev apt-utils gnupg curl
+
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v7
+        with:
+          pattern: packages-*
+          merge-multiple: true
+          path: incoming
+
+      - name: Route packages into the unstable suites (replacing the previous build)
+        run: bash scripts/route-packages.sh --channel unstable --pocket "$POCKET" incoming
+
+      - name: Generate and sign APT indexes for every suite
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: bash scripts/rebuild-indexes.sh --pocket "$POCKET"
+
+      - name: Regenerate SHA256SUMS
+        run: |
+          bash scripts/gen-checksums.sh
+          echo "=== SHA256SUMS (daily build entries) ==="
+          grep -- "-${POCKET}/" SHA256SUMS || true
+
+      - name: Regenerate docs
+        env:
+          NIGHTLY_VERSION: ${{ needs.prepare.outputs.nightly_version }}
+          NIGHTLY_COMMIT: ${{ needs.prepare.outputs.upstream_commit }}
+          NIGHTLY_BUILT_ON: ${{ needs.prepare.outputs.built_on }}
+          POCKET: ${{ env.POCKET }}
+        run: |
+          export NIGHTLY_POCKET="$POCKET"
+          bash scripts/generate-docs.sh
+
+      - name: Commit pool, SHA256SUMS and docs back to main
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A pool SHA256SUMS PROVENANCE.md README.md
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: daily build ${{ needs.prepare.outputs.nightly_version }} from ${{ needs.prepare.outputs.upstream_commit }} [skip ci]"
+            git push
+          fi
+
+      - name: Summary
+        run: |
+          {
+            echo "## Daily build ${{ needs.prepare.outputs.nightly_version }}"
+            echo
+            echo "- Upstream commit: \`${{ needs.prepare.outputs.upstream_commit }}\` (guard.c version ${{ needs.prepare.outputs.guard_version }})"
+            echo "- Scheme: ${{ needs.prepare.outputs.nightly_scheme }} (latest stable release: ${{ needs.prepare.outputs.stable_latest }})"
+            echo "- Build ${{ needs.prepare.outputs.nightly_build }} of ${{ needs.prepare.outputs.nightly_date }}, built on ${{ needs.prepare.outputs.built_on }}"
+            echo "- Published to \`jammy-${POCKET}\`, \`noble-${POCKET}\`, \`resolute-${POCKET}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Assemble Pages artifact
+        run: |
+          mkdir -p public
+          cp -r dists pool public/
+          cp KEY.gpg public/KEY.gpg
+          cp SHA256SUMS public/SHA256SUMS
+          cp install.sh public/install.sh
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

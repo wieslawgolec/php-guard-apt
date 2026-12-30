@@ -1,7 +1,38 @@
 #!/usr/bin/env bash
+#
+# scripts/update-repo.sh
+#
+# Regenerates and signs the APT indexes (Packages, Sources, Release) of ONE
+# suite from its pool directory pool/<suite>/main.
+#
+# Usage:
+#   update-repo.sh <suite> [--not-automatic]
+#
+#   <suite>           suite directory under dists/ and pool/ (e.g. noble, or
+#                     noble-unstable for a daily-build suite)
+#   --not-automatic   mark the suite "NotAutomatic: yes" / "ButAutomaticUpgrades:
+#                     yes" in its Release file: apt never installs packages from
+#                     it on its own (priority 1), but a package that was
+#                     installed from it explicitly keeps receiving upgrades.
+#                     Used for the daily-build suites so that adding such a
+#                     suite to sources.list changes nothing until a daily build
+#                     is installed by hand.
+#
+# GPG_PRIVATE_KEY (env) signs Release into Release.gpg and InRelease; without it
+# the suite is left unsigned and a warning is printed.
+#
 set -euo pipefail
 
-SUITE="${1:?usage: update-repo.sh <suite>}"
+SUITE="${1:?usage: update-repo.sh <suite> [--not-automatic]}"
+shift
+NOT_AUTOMATIC=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --not-automatic) NOT_AUTOMATIC=1; shift ;;
+    *) echo "update-repo.sh: unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 SUITE_DIR="$REPO_DIR/dists/${SUITE}"
 BIN="$SUITE_DIR/main/binary-amd64"
@@ -35,6 +66,21 @@ apt-ftparchive \
   -o APT::FTPArchive::Release::Architectures="amd64" \
   -o APT::FTPArchive::Release::Components="main" \
   release "$SUITE_DIR" > "$SUITE_DIR/Release"
+
+# 3b. Daily-build suites are opt-in (see --not-automatic above). The two
+# fields are inserted after the Suite header, before the checksum block.
+if [ "$NOT_AUTOMATIC" -eq 1 ]; then
+  if grep -q '^NotAutomatic:' "$SUITE_DIR/Release"; then
+    sed -i 's/^NotAutomatic:.*/NotAutomatic: yes/; s/^ButAutomaticUpgrades:.*/ButAutomaticUpgrades: yes/' "$SUITE_DIR/Release"
+  else
+    awk '{ print }
+          /^Suite:/ && !done { print "NotAutomatic: yes"; print "ButAutomaticUpgrades: yes"; done = 1 }' \
+      "$SUITE_DIR/Release" > "$SUITE_DIR/Release.tmp"
+    mv "$SUITE_DIR/Release.tmp" "$SUITE_DIR/Release"
+  fi
+  grep -q '^NotAutomatic: yes$' "$SUITE_DIR/Release" \
+    || { echo "ERROR: failed to mark $SUITE as NotAutomatic" >&2; exit 1; }
+fi
 
 # 4. Sign
 if [ -n "${GPG_PRIVATE_KEY:-}" ]; then

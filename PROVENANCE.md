@@ -1,7 +1,8 @@
 # Provenance
 
 This file maps each published APT package to the upstream source it was built
-from. It is updated as part of every release (see `CHANGELOG.md`).
+from. It is updated as part of every release and every daily build (see
+`CHANGELOG.md`).
 
 ## Current packages
 
@@ -19,6 +20,23 @@ from. It is updated as part of every release (see `CHANGELOG.md`).
 
 Each PHP version produces a separate binary package (`php7.0-guard` through `php8.7-guard`). All share the same upstream commit and packaging revision.
 
+## Daily builds (unstable)
+
+Daily builds are built every night from the tip of the upstream `main` branch
+and published to the `jammy-unstable`, `noble-unstable` and `resolute-unstable`
+suites. Only the newest build is kept: each nightly run removes the previous
+one before publishing, so this table lists exactly one build. There is no
+upstream tag — the commit is the identity of the build.
+
+| APT version                  | Ubuntu codename | Upstream commit                          | Built on   | Build script          |
+|------------------------------|-----------------|------------------------------------------|------------|-----------------------|
+
+
+The version is `<upstream base>~git<YYYYMMDD>.<build>` for a version that has
+not been released yet and `<upstream base>+git<YYYYMMDD>.<build>` once it has
+(see the README's "Daily builds" section); `scripts/nightly-version.sh`
+computes it. When the table is empty, no daily build is currently published.
+
 ## Source packages
 
 Source packages (`.dsc`, `.orig.tar.*`, `.debian.tar.*`) are published under
@@ -31,10 +49,13 @@ apt-get source php8.6-guard
 apt-get source php-guard
 ```
 
+Daily-build source packages are published the same way under
+`pool/<codename>-unstable/main/`.
+
 ## How the binary was produced
 
 The `.deb` files in `pool/` were produced by `tools/package.sh` (in the upstream
 `php-guard` repository) from the upstream commit recorded above, on an Ubuntu
-container matching the target release, with the PHP development packages for
-the respective version. See [BUILDING.md](BUILDING.md) for the exact steps and
+container matching the target release, with the PHP development packages for the
+respective version. See [BUILDING.md](BUILDING.md) for the exact steps and
 how to regenerate source packages.

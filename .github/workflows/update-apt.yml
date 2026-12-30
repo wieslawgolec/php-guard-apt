@@ -1,9 +1,15 @@
 name: Update APT repository
 
+# Publishes a php-guard release (stable channel): the .deb/.dsc/.tar.gz files
+# attached to the upstream GitHub release are copied into pool/<codename>/main/
+# and the indexes of every suite — including the daily-build suites
+# <codename>-unstable maintained by nightly.yml — are regenerated, signed and
+# deployed to GitHub Pages.
+
 on:
   repository_dispatch:
     types: [php-guard-release]
-  workflow_dispatch:
+  workflow_dispatch: # manual run: publishes the latest GitHub release
 
 permissions:
   contents: write     # commit pool/ and SHA256SUMS back to main
@@ -13,6 +19,10 @@ permissions:
 concurrency:
   group: pages
   cancel-in-progress: false
+
+env:
+  # Suffix of the daily-build suites; keep in sync with the scripts' default.
+  POCKET: unstable
 
 jobs:
   build-and-deploy:
@@ -32,64 +42,58 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y dpkg-dev apt-utils gnupg curl
 
-      - name: Download packages from the php-guard release
+      - name: Resolve the release to publish
+        id: release
         env:
           GH_TOKEN: ${{ secrets.MAIN_REPO_TOKEN }}
           TAG: ${{ github.event.client_payload.tag }}
+          COMMIT: ${{ github.event.client_payload.commit }}
+          BUILT_ON: ${{ github.event.client_payload.built_on }}
+          SOURCE_DATE_EPOCH: ${{ github.event.client_payload.source_date_epoch }}
+        run: |
+          if [ -n "$TAG" ]; then
+            echo "Publishing release $TAG (dispatch payload)."
+          else
+            # Manual run: take the latest published release and resolve its
+            # commit (annotated tags point at a tag object, not the commit).
+            echo "No tag supplied; using the latest release."
+            TAG="$(gh release view --repo wieslawgolec/php-guard --json tagName --jq .tagName)"
+            BUILT_ON="$(gh release view "$TAG" --repo wieslawgolec/php-guard --json publishedAt --jq .publishedAt)"
+            obj="$(gh api "repos/wieslawgolec/php-guard/git/ref/tags/$TAG" --jq '.object | .type + " " + .sha')"
+            if [ "${obj%% *}" = "tag" ]; then
+              COMMIT="$(gh api "repos/wieslawgolec/php-guard/git/tags/${obj##* }" --jq .object.sha)"
+            else
+              COMMIT="${obj##* }"
+            fi
+            committed_on="$(gh api "repos/wieslawgolec/php-guard/commits/$COMMIT" --jq .commit.committer.date)"
+            SOURCE_DATE_EPOCH="$(date -u -d "$committed_on" +%s)"
+          fi
+          {
+            echo "tag=$TAG"
+            echo "commit=$COMMIT"
+            echo "built_on=$BUILT_ON"
+            echo "source_date_epoch=$SOURCE_DATE_EPOCH"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Download packages from the php-guard release
+        env:
+          GH_TOKEN: ${{ secrets.MAIN_REPO_TOKEN }}
+          TAG: ${{ steps.release.outputs.tag }}
         run: |
           mkdir -p incoming
-          if [ -z "$TAG" ]; then
-            echo "No tag supplied; downloading from the latest release."
-            gh release download --repo wieslawgolec/php-guard \
-              --pattern '*.deb' --pattern '*.dsc' --pattern '*.tar.gz' \
-              --dir incoming --clobber
-          else
-            echo "Downloading from release $TAG."
-            gh release download "$TAG" --repo wieslawgolec/php-guard \
-              --pattern '*.deb' --pattern '*.dsc' --pattern '*.tar.gz' \
-              --dir incoming --clobber
-          fi
+          echo "Downloading from release $TAG."
+          gh release download "$TAG" --repo wieslawgolec/php-guard \
+            --pattern '*.deb' --pattern '*.dsc' --pattern '*.tar.gz' \
+            --dir incoming --clobber
           ls -l incoming
 
       - name: Route packages into per-suite pools
-        run: |
-          shopt -s nullglob
-          found=0
-          for f in incoming/*.{deb,dsc,tar.gz}; do
-            [[ -f "$f" ]] || continue
-            found=1
-            base=$(basename "$f")
-            if [[ "$base" =~ \+ubuntu([0-9]+\.[0-9]+) ]]; then
-              num="${BASH_REMATCH[1]}"
-              case "$num" in
-                22.04) suite=jammy ;;
-                24.04) suite=noble ;;
-                26.04) suite=resolute ;;
-                *)     suite="ubuntu$num" ;;
-              esac
-            else
-              echo "WARNING: $base has no +ubuntuXX.YY suffix; using suite 'generic'." >&2
-              suite=generic
-            fi
-            mkdir -p "pool/$suite/main"
-            cp "$f" "pool/$suite/main/$base"
-            echo "  $base -> pool/$suite/main/"
-          done
-          if [ "$found" = "0" ]; then
-            echo "ERROR: no packages were downloaded." >&2
-            exit 1
-          fi
+        run: bash scripts/route-packages.sh --channel stable --pocket "$POCKET" incoming
 
       - name: Generate and sign APT indexes for every suite
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-        run: |
-          shopt -s nullglob
-          for d in pool/*/main; do
-            suite=$(basename "$(dirname "$d")")
-            echo "=== Generating indexes for suite: $suite ==="
-            bash scripts/update-repo.sh "$suite"
-          done
+        run: bash scripts/rebuild-indexes.sh --pocket "$POCKET"
 
       - name: Regenerate SHA256SUMS
         run: |
@@ -100,16 +104,17 @@ jobs:
       - name: Regenerate docs
         run: bash scripts/generate-docs.sh
         env:
-          UPSTREAM_TAG:    ${{ github.event.client_payload.tag }}
-          UPSTREAM_COMMIT: ${{ github.event.client_payload.commit }}
-          UPSTREAM_BUILT_ON: ${{ github.event.client_payload.built_on }}
-          SOURCE_DATE_EPOCH: ${{ github.event.client_payload.source_date_epoch }}
+          UPSTREAM_TAG:    ${{ steps.release.outputs.tag }}
+          UPSTREAM_COMMIT: ${{ steps.release.outputs.commit }}
+          UPSTREAM_BUILT_ON: ${{ steps.release.outputs.built_on }}
+          SOURCE_DATE_EPOCH: ${{ steps.release.outputs.source_date_epoch }}
+          NIGHTLY_POCKET:  ${{ env.POCKET }}
 
       - name: Commit pool,SHA256SUMS and docs back to main
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add pool SHA256SUMS PROVENANCE.md BUILDING.md README.md
+          git add -A pool SHA256SUMS PROVENANCE.md BUILDING.md README.md
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
@@ -123,6 +128,10 @@ jobs:
           cp -r dists pool public/
           cp KEY.gpg public/KEY.gpg
           cp SHA256SUMS public/SHA256SUMS
+          # Served so that the README one-liner
+          #   curl -fsSL .../install.sh | sudo bash
+          # works.
+          cp install.sh public/install.sh
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

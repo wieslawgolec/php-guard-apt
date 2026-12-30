@@ -1,0 +1,38 @@
+name: Scripts tests
+
+# Runs the self-contained tests of the repository scripts (version scheme,
+# package routing, index generation, docs rendering). The publish workflows
+# commit with [skip ci], so this only runs on changes made by people.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "tests/**"
+      - "install.sh"
+      - "docs/templates/**"
+      - ".github/workflows/scripts.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "tests/**"
+      - "install.sh"
+      - "docs/templates/**"
+      - ".github/workflows/scripts.yml"
+  workflow_dispatch: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev apt-utils
+
+      - name: Run script tests
+        run: bash tests/run-tests.sh

@@ -62,3 +62,31 @@ grep php8.6-guard_ SHA256SUMS
 | Ubuntu release      | 22.04 / 24.04 / 26.04 (per suite)                   |
 | Architecture        | amd64                                               |
 | SOURCE_DATE_EPOCH   | `{{SOURCE_DATE_EPOCH}}` ({{SOURCE_DATE_EPOCH_ISO}}) |
+
+These inputs describe the latest **stable release**. Daily builds are built
+from the upstream `main` commit recorded in the "Daily builds" table of
+[PROVENANCE.md](PROVENANCE.md).
+
+## Reproducing a daily build
+
+Daily builds use the same `tools/package.sh`; only the version differs. Check
+out the commit listed for the build in [PROVENANCE.md](PROVENANCE.md) and pass
+the APT version from the same table as `VERSION` (the part before
+`+ubuntuXX.YY`):
+
+```bash
+git clone https://github.com/wieslawgolec/php-guard.git
+cd php-guard
+git checkout <commit from PROVENANCE.md>
+
+export VERSION=0.0.4~git20261231.1      # the APT version without -<rev>+ubuntuXX.YY
+export DEB_REV=1
+export UBUNTU_RELEASE=24.04
+./tools/package.sh --source 8.6
+```
+
+The result is `pkg/php8.6-guard_${VERSION}-${DEB_REV}+ubuntu24.04_amd64.deb`,
+byte-for-byte comparable with the file in `pool/noble-unstable/main/`. To
+compute the version the nightly workflow would use today, run
+`scripts/nightly-version.sh --upstream-version <GUARD_VERSION from guard.c>`
+in this repository.

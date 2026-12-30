@@ -2,7 +2,23 @@
 All notable changes to this APT repository are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [Unreleased 0.0.4-alpha]
+
+### Added
+
+- Daily builds of the upstream `php-guard` `main` branch, published every night to the new suites `jammy-unstable`, `noble-unstable` and `resolute-unstable` (binary and source packages, same signing key). The suites hold exactly one build: each nightly run replaces the previous one. Opt in by adding the `<codename>-unstable` suite to `sources.list` (`install.sh --unstable` does it for you); the suites are marked `NotAutomatic` / `ButAutomaticUpgrades`, so nothing is installed from them until a daily build is installed explicitly (`apt-get install -t noble-unstable php8.6-guard`), after which `apt-get upgrade` follows the daily builds and moves to the stable release as soon as it is published.
+- Daily-build versions carry the build date and a build number: `<version>~git<YYYYMMDD>.<build>` while the upstream version is unreleased (above the previous release, below the upcoming one) and `<version>+git<YYYYMMDD>.<build>` once it has been released (above that release). `scripts/nightly-version.sh` computes the version; re-running the nightly workflow on the same day increases the build number.
+- `.github/workflows/nightly.yml` (scheduled nightly, also manual): resolves the upstream commit and the version once, builds every PHP version for every supported Ubuntu release from that commit with the upstream `tools/package.sh`, and publishes through the shared scripts.
+- `scripts/nightly-version.sh`, `scripts/route-packages.sh` (routes built packages into the stable or the unstable pool; the unstable channel refuses incomplete or mixed builds), `scripts/rebuild-indexes.sh` (regenerates every suite, marking the unstable ones `NotAutomatic`).
+- `tests/run-tests.sh`: self-contained tests for the version scheme, routing, index generation and docs rendering (36 checks), run by `.github/workflows/scripts.yml`.
+- README: "Daily builds (unstable)" section with the version scheme, how to enable, install and leave the daily builds, and a table of the current build. PROVENANCE.md: "Daily builds" table mapping the current build to its upstream commit. BUILDING.md: how to reproduce a daily build.
+- `install.sh` and `scripts/add-php-guard-repo.sh`: `--unstable` option adds the daily-build suite next to the stable one; unsupported Ubuntu releases are rejected before a broken sources entry is written.
+
+### Fixed
+
+- The README one-liner `curl -fsSL …/install.sh | sudo bash` returned 404: `install.sh` was never copied into the GitHub Pages artifact. It is now served alongside `KEY.gpg` and `SHA256SUMS`.
+- A manual run of the "Update APT repository" workflow (no dispatch payload) failed at the docs step because no release metadata was supplied; it now resolves the tag, commit and publication time of the latest upstream release itself.
+- The package routing step that was inline in `update-apt.yml` lives in `scripts/route-packages.sh` and is shared with the nightly workflow; `update-apt.yml` also regenerates the indexes of the daily-build suites so a stable release does not drop them from GitHub Pages.
 
 ## [0.0.3] - 2026-12-29
 
