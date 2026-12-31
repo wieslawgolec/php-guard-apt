@@ -16,10 +16,13 @@ Each PHP version produces a separate binary package (`php7.0-guard` through `php
 
 Daily builds are built from the tip of the upstream `main` branch whenever it
 changes (the repository checks daily; an unchanged upstream produces no build)
-and are published to the `jammy-unstable`, `noble-unstable` and
-`resolute-unstable` suites. Only the newest build is kept: each publish
+and are published to the `focal-unstable`, `jammy-unstable`, `noble-unstable`
+and `resolute-unstable` suites. Only the newest build is kept: each publish
 removes the previous one, so this table lists exactly one build. There is no
-upstream tag — the commit is the identity of the build.
+upstream tag — the commit is the identity of the build. The `focal` rows are a
+best-effort backport: Ubuntu 20.04 is end-of-life, so the packages are built
+in an `ubuntu:20.04` container with PHP compiled from source, and the support
+is not guaranteed and may be discontinued at any time.
 
 | APT version                  | Ubuntu codename | Upstream commit                          | Built on   | Build script          |
 |------------------------------|-----------------|------------------------------------------|------------|-----------------------|
@@ -50,5 +53,8 @@ Daily-build source packages are published the same way under
 The `.deb` files in `pool/` were produced by `tools/package.sh` (in the upstream
 `php-guard` repository) from the upstream commit recorded above, on an Ubuntu
 container matching the target release, with the PHP development packages for the
-respective version. See [BUILDING.md](BUILDING.md) for the exact steps and
+respective version. The exception is focal (20.04): no apt archive publishes
+PHP for it anymore, so the PHP toolchain is compiled from source with the
+upstream `tools/build-php-source.sh` before packaging. See
+[BUILDING.md](BUILDING.md) for the exact steps and
 how to regenerate source packages.

@@ -16,7 +16,10 @@ https://github.com/wieslawgolec/php-guard.
 ## Repository layout
 
 - `pool/<codename>/main/` — stable releases, one directory per Ubuntu release
-  (`jammy`, `noble`, `resolute`). Every published release is kept.
+  (`focal`, `jammy`, `noble`, `resolute`). Every published release is kept.
+  `focal` (20.04) is a best-effort backport: Ubuntu 20.04 is end-of-life, so
+  the packages are built in an `ubuntu:20.04` container with PHP compiled
+  from source, and the support is not guaranteed and may stop at any time.
 - `pool/<codename>-unstable/main/` — daily builds of the upstream `main`
   branch. Exactly one build is kept; each nightly run replaces the previous one.
 - `dists/` — APT indexes, generated (`scripts/rebuild-indexes.sh`) and signed

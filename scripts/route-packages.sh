@@ -19,7 +19,12 @@
 #
 # The suite is taken from the "+ubuntuXX.YY" suffix of each file name, the same
 # convention tools/package.sh uses when it names the packages:
-#   22.04 -> jammy   24.04 -> noble   26.04 -> resolute   anything else -> ubuntu<XX.YY>
+#   20.04 -> focal   22.04 -> jammy   24.04 -> noble   26.04 -> resolute
+#   anything else -> ubuntu<XX.YY>
+#
+# NOTE on 20.04 (focal): Ubuntu 20.04 has reached end of standard support, so
+# the focal packages are a best-effort backport that is not guaranteed and may
+# be discontinued at any time (see the README, "Supported releases").
 #
 # Exit codes: 0 success, 1 no packages / inconsistent input, 2 usage error.
 #
@@ -78,6 +83,7 @@ for f in "$INCOMING"/*.deb "$INCOMING"/*.dsc "$INCOMING"/*.tar.gz; do
   if [[ "$base" =~ \+ubuntu([0-9]+\.[0-9]+) ]]; then
     num="${BASH_REMATCH[1]}"
     case "$num" in
+      20.04) suite=focal    ;;
       22.04) suite=jammy    ;;
       24.04) suite=noble    ;;
       26.04) suite=resolute ;;

@@ -4,9 +4,9 @@ These steps reproduce package `.deb` files published in `pool/`.
 
 ## Requirements
 
-- Ubuntu matching the target release (22.04 / jammy, 24.04 / noble, or 26.04 / resolute)
+- Ubuntu matching the target release (20.04 / focal, 22.04 / jammy, 24.04 / noble, or 26.04 / resolute)
 - `dpkg-dev`, `debhelper`, `devscripts`, `build-essential`
-- The PHP development package for the target version (e.g. `php8.6-dev`, `php8.6-cli`)
+- The PHP development package for the target version (e.g. `php8.6-dev`, `php8.6-cli`) — on focal, PHP is compiled from source instead; see [Ubuntu 20.04 (focal)](#ubuntu-2004-focal)
 - Network access to fetch upstream source (or a local checkout)
 
 ## From a local upstream checkout
@@ -39,6 +39,37 @@ docker build -f Dockerfile.build -t php-guard-deb .
 
 The build output is copied to `./out/`.
 
+## Ubuntu 20.04 (focal)
+
+Ubuntu 20.04 is end-of-life, so the packages for it are a best-effort
+backport that is not guaranteed and may stop at any time (see the README,
+"Supported releases"). No apt archive publishes PHP for focal anymore, and
+GitHub retired its `ubuntu-20.04` runner image, so the PHP toolchain is
+compiled from source with the upstream `tools/build-php-source.sh` (php.net
+release tarballs; current git master for 8.7) — the same way the release and
+nightly workflows build it. The script is idempotent and installs each PHP
+version under `/usr/local/php/<X.Y>`:
+
+```bash
+docker run --rm -v "$PWD:/w" -w /w ubuntu:20.04 bash -euc '
+  apt-get update
+  apt-get install -y --no-install-recommends ca-certificates curl git python3 \
+    build-essential autoconf bison pkg-config re2c
+  git clone https://github.com/wieslawgolec/php-guard.git /upstream
+  cd /upstream
+  export VERSION=0.0.3 UBUNTU_RELEASE=20.04
+  bash tools/build-php-source.sh 8.6
+  export PATH="/usr/local/php/8.6/bin:/usr/local/php/8.6/deps/bin:$PATH"
+  bash tools/package.sh --source 8.6
+  cp -a pkg /w/out-focal
+'
+```
+
+The resulting files are copied to `./out-focal/`. `deps/bin` on the `PATH`
+exposes the autoconf 2.72 the source build installs for PHP 8.7 (its
+`phpize.m4` needs autoconf >= 2.71 while focal ships 2.69); for the other
+branches the directory simply does not exist and is ignored.
+
 ## Reproducibility
 
 The build pins `SOURCE_DATE_EPOCH` to the upstream commit timestamp
@@ -59,7 +90,7 @@ grep php8.6-guard_ SHA256SUMS
 |---------------------|-----------------------------------------------------|
 | Upstream commit     | `02090d81eff6c6902f1140bf734526ac5f6e6630`                               |
 | Upstream tag        | `v0.0.3-alpha`                                  |
-| Ubuntu release      | 22.04 / 24.04 / 26.04 (per suite)                   |
+| Ubuntu release      | 20.04 / 22.04 / 24.04 / 26.04 (per suite)           |
 | Architecture        | amd64                                               |
 | SOURCE_DATE_EPOCH   | `1798513907` (2026-12-29T03:11:47Z) |
 
@@ -86,7 +117,9 @@ export UBUNTU_RELEASE=24.04
 ```
 
 The result is `pkg/php8.6-guard_${VERSION}-${DEB_REV}+ubuntu24.04_amd64.deb`,
-byte-for-byte comparable with the file in `pool/noble-unstable/main/`. To
+byte-for-byte comparable with the file in `pool/noble-unstable/main/`. For a
+focal daily build, export `UBUNTU_RELEASE=20.04` and build the PHP toolchain
+from source first (see [Ubuntu 20.04 (focal)](#ubuntu-2004-focal)). To
 compute the version the nightly workflow would use today, run
 `scripts/nightly-version.sh --upstream-version <GUARD_VERSION from guard.c>`
 in this repository.

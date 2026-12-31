@@ -52,8 +52,8 @@
 #                   Duplicate PHP-variant builds of the same apt version collapse to one.
 #   README.md     — one row per (base version, tag, commit). Ubuntu suffixes are
 #                   collapsed position-wise into a pattern: a digit position that
-#                   differs across entries becomes 'X'. E.g. 22.04/24.04/26.04 → 2X.04,
-#                   22.04/32.04 → X2.04, 22.04/33.04 → XX.04.
+#                   differs across entries becomes 'X'. E.g. 20.04/22.04/24.04/26.04
+#                   → 2X.04, 22.04/32.04 → X2.04, 22.04/33.04 → XX.04.
 #
 # Any unsubstituted token left after rendering is a hard error.
 #
@@ -113,6 +113,7 @@ export UPSTREAM_TAG="${UPSTREAM_TAG:-}" UPSTREAM_COMMIT="${UPSTREAM_COMMIT:-}" \
 
 codename() {
   case "$1" in
+    *+ubuntu20.04) echo focal    ;;
     *+ubuntu22.04) echo jammy    ;;
     *+ubuntu24.04) echo noble    ;;
     *+ubuntu26.04) echo resolute ;;

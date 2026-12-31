@@ -27,18 +27,28 @@ php-guard is a PHP extension that hooks a set of dangerous functions (`exec`, `s
 
 ## Supported releases
 
-| Ubuntu release | Codename  | Architecture | Status     |
-|----------------|-----------|--------------|------------|
-| 22.04          | jammy     | amd64        | supported  |
-| 24.04          | noble     | amd64        | supported  |
-| 26.04          | resolute  | amd64        | supported  |
+| Ubuntu release | Codename  | Architecture | Status                 |
+|----------------|-----------|--------------|------------------------|
+| 20.04          | focal     | amd64        | backport (best effort) |
+| 22.04          | jammy     | amd64        | supported              |
+| 24.04          | noble     | amd64        | supported              |
+| 26.04          | resolute  | amd64        | supported              |
 
 Releases are dropped when upstream `php-guard` stops supporting them or when
 the Ubuntu release reaches end of standard support. Removals are announced in
 [CHANGELOG.md](CHANGELOG.md).
 
-The same three releases receive [daily builds](#daily-builds-unstable) in the
-`jammy-unstable`, `noble-unstable` and `resolute-unstable` suites.
+> **Ubuntu 20.04 (focal) is a best-effort backport.** Ubuntu 20.04 has reached
+> end of standard support (May 2025), and GitHub retired its hosted runner
+> while the PHP apt archives stopped publishing for it, so the focal packages
+> are built in an `ubuntu:20.04` container with PHP compiled from source (see
+> [BUILDING.md](BUILDING.md)). This backport support is **not guaranteed and
+> may stop at any time** — it can be discontinued without notice, so do not
+> build anything long-term on it.
+
+The same four releases receive [daily builds](#daily-builds-unstable) in the
+`focal-unstable`, `jammy-unstable`, `noble-unstable` and `resolute-unstable`
+suites.
 
 ## Installation
 
@@ -62,7 +72,7 @@ Expected fingerprint:
 83A9447CFD128D8AC1782BEB02C16DC0E54DFF6C
 ```
 
-Then add the repository (replace `noble` with your release codename: `jammy`, `noble`, or `resolute`):
+Then add the repository (replace `noble` with your release codename: `focal`, `jammy`, `noble`, or `resolute`):
 
 ```bash
 echo "deb [signed-by=/etc/apt/keyrings/php-guard.gpg arch=amd64] \

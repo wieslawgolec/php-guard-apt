@@ -44,6 +44,7 @@ fi
 SUITE="${VERSION_CODENAME:-}"
 if [[ -z "$SUITE" && -n "${VERSION_ID:-}" ]]; then
   case "$VERSION_ID" in
+    20.04) SUITE="focal" ;;
     22.04) SUITE="jammy" ;;
     24.04) SUITE="noble" ;;
     26.04) SUITE="resolute" ;;
@@ -55,12 +56,19 @@ if [[ -z "$SUITE" ]]; then
   exit 1
 fi
 case "$SUITE" in
-  jammy|noble|resolute) ;;
+  focal|jammy|noble|resolute) ;;
   *)
-    echo "Ubuntu '$SUITE' is not supported by this repository (jammy, noble, resolute)." >&2
+    echo "Ubuntu '$SUITE' is not supported by this repository (focal, jammy, noble, resolute)." >&2
     exit 1 ;;
 esac
 echo "Detected suite: $SUITE"
+if [[ "$SUITE" == "focal" ]]; then
+  # Ubuntu 20.04 has reached end of standard support, so the focal packages
+  # are a best-effort backport: say so, but do not stop the installation.
+  echo "WARNING: Ubuntu 20.04 (focal) is end-of-life." >&2
+  echo "         Packages for focal are a best-effort backport, not guaranteed," >&2
+  echo "         and may be discontinued at any time (see README, \"Supported releases\")." >&2
+fi
 
 ARCH="$(dpkg --print-architecture)"
 

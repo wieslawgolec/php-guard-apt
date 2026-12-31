@@ -71,7 +71,7 @@ EOF
 make_set() {
   local dir="$1" ver="$2" num base
   mkdir -p "$dir"
-  for num in 22.04 24.04 26.04; do
+  for num in 20.04 22.04 24.04 26.04; do
     base="php8.6-guard_${ver}-1+ubuntu${num}"
     make_deb "$dir/${base}_amd64.deb" php8.6-guard "${ver}-1+ubuntu${num}"
     make_src "$dir" "$base"
@@ -183,7 +183,7 @@ INCOMING="$WORK/incoming-stable"
 make_set "$INCOMING" 0.0.4
 (cd "$R" && bash scripts/route-packages.sh --channel stable "$INCOMING" >/dev/null)
 MSG="stable channel routes by +ubuntu suffix into pool/<codename>/main"
-check test -f "$R/pool/jammy/main/php8.6-guard_0.0.4-1+ubuntu22.04_amd64.deb" -a -f "$R/pool/noble/main/php8.6-guard_0.0.4-1+ubuntu24.04_amd64.deb" -a -f "$R/pool/resolute/main/php8.6-guard_0.0.4-1+ubuntu26.04_amd64.deb"
+check test -f "$R/pool/focal/main/php8.6-guard_0.0.4-1+ubuntu20.04_amd64.deb" -a -f "$R/pool/jammy/main/php8.6-guard_0.0.4-1+ubuntu22.04_amd64.deb" -a -f "$R/pool/noble/main/php8.6-guard_0.0.4-1+ubuntu24.04_amd64.deb" -a -f "$R/pool/resolute/main/php8.6-guard_0.0.4-1+ubuntu26.04_amd64.deb"
 MSG="stable channel keeps the earlier release"
 check test -f "$R/pool/jammy/main/php8.6-guard_0.0.3-1+ubuntu22.04_amd64.deb"
 
@@ -191,7 +191,7 @@ INCOMING="$WORK/incoming-day1"
 make_set "$INCOMING" "0.0.4~git20261231.1"
 (cd "$R" && bash scripts/route-packages.sh --channel unstable "$INCOMING" >/dev/null)
 MSG="unstable channel routes into pool/<codename>-unstable/main"
-check test -f "$R/pool/jammy-unstable/main/php8.6-guard_0.0.4~git20261231.1-1+ubuntu22.04_amd64.deb" -a -f "$R/pool/noble-unstable/main/php8.6-guard_0.0.4~git20261231.1-1+ubuntu24.04_amd64.deb"
+check test -f "$R/pool/focal-unstable/main/php8.6-guard_0.0.4~git20261231.1-1+ubuntu20.04_amd64.deb" -a -f "$R/pool/jammy-unstable/main/php8.6-guard_0.0.4~git20261231.1-1+ubuntu22.04_amd64.deb" -a -f "$R/pool/noble-unstable/main/php8.6-guard_0.0.4~git20261231.1-1+ubuntu24.04_amd64.deb"
 MSG="unstable channel leaves the stable pool untouched"
 check test -f "$R/pool/jammy/main/php8.6-guard_0.0.3-1+ubuntu22.04_amd64.deb" -a ! -e "$R/pool/jammy/main/php8.6-guard_0.0.4~git20261231.1-1+ubuntu22.04_amd64.deb"
 
@@ -199,7 +199,7 @@ INCOMING="$WORK/incoming-day2"
 make_set "$INCOMING" "0.0.4~git20270101.1"
 (cd "$R" && bash scripts/route-packages.sh --channel unstable "$INCOMING" >/dev/null)
 MSG="a new daily build replaces the previous one (only one build remains)"
-check bash -c "[ \$(ls '$R'/pool/*-unstable/main/*.deb | wc -l) -eq 3 ] && ! ls '$R'/pool/*-unstable/main/*20261231* >/dev/null 2>&1 && ls '$R'/pool/*-unstable/main/*20270101*.deb >/dev/null 2>&1"
+check bash -c "[ \$(ls '$R'/pool/*-unstable/main/*.deb | wc -l) -eq 4 ] && ! ls '$R'/pool/*-unstable/main/*20261231* >/dev/null 2>&1 && ls '$R'/pool/*-unstable/main/*20270101*.deb >/dev/null 2>&1"
 
 INCOMING="$WORK/incoming-mixed"
 make_set "$INCOMING" "0.0.4~git20270102.1"
@@ -250,7 +250,7 @@ make_set "$INCOMING" "0.0.4~git20261231.1"
 (cd "$R" && bash scripts/route-packages.sh --channel unstable "$INCOMING" >/dev/null)
 (cd "$R" && bash scripts/rebuild-indexes.sh >/dev/null 2>&1) || true
 MSG="indexes are generated for the stable and the unstable suites"
-check test -s "$R/dists/noble/main/binary-amd64/Packages" -a -s "$R/dists/noble-unstable/main/binary-amd64/Packages"
+check test -s "$R/dists/focal-unstable/main/binary-amd64/Packages" -a -s "$R/dists/noble/main/binary-amd64/Packages" -a -s "$R/dists/noble-unstable/main/binary-amd64/Packages"
 MSG="the nightly suite lists the daily build, the stable suite does not"
 check bash -c "grep -q 'Version: 0.0.4~git20261231.1-1+ubuntu24.04' '$R/dists/noble-unstable/main/binary-amd64/Packages' && ! grep -q 'git2026' '$R/dists/noble/main/binary-amd64/Packages'"
 MSG="the nightly suite is marked NotAutomatic / ButAutomaticUpgrades"
@@ -271,8 +271,8 @@ cp "$R/BUILDING.md" "$WORK/BUILDING.before"
 MSG="nightly mode renders README/PROVENANCE and leaves BUILDING.md alone"
 check bash -c "cd '$R' && NIGHTLY_VERSION=0.0.4~git20261231.1 NIGHTLY_COMMIT=9c53975d433aecd3d51ed1d30d51536763ab3f87 NIGHTLY_BUILT_ON=2026-12-31T02:00:00Z bash scripts/generate-docs.sh >/dev/null && cmp -s BUILDING.md '$WORK/BUILDING.before'"
 MSG="PROVENANCE.md lists the daily build per suite"
-check bash -c "grep -q '^| 0.0.4~git20261231.1-1+ubuntu24.04 | noble | 9c53975d433aecd3d51ed1d30d51536763ab3f87 | 2026-12-31T02:00:00Z' '$R/PROVENANCE.md'"
-MSG="README collapses the daily build into one row with a 2X.04 pattern"
+check bash -c "grep -q '^| 0.0.4~git20261231.1-1+ubuntu20.04 | focal | 9c53975d433aecd3d51ed1d30d51536763ab3f87 | 2026-12-31T02:00:00Z' '$R/PROVENANCE.md' && grep -q '^| 0.0.4~git20261231.1-1+ubuntu24.04 | noble | 9c53975d433aecd3d51ed1d30d51536763ab3f87 | 2026-12-31T02:00:00Z' '$R/PROVENANCE.md'"
+MSG="README collapses the daily build into one row with a 2X.04 pattern (20.04/22.04/24.04/26.04)"
 check bash -c "grep -q '^| 0.0.4~git20261231.1-1+ubuntu2X.04 | 9c53975d433aecd3d51ed1d30d51536763ab3f87 | 2026-12-31T02:00:00Z |' '$R/README.md'"
 MSG="stable rows keep their recorded provenance in nightly mode"
 check bash -c "grep -q '^| 0.0.3-1+ubuntu24.04 | noble | amd64 | v0.0.3-alpha | 02090d81eff6c6902f1140bf734526ac5f6e6630 |' '$R/PROVENANCE.md'"
@@ -281,12 +281,14 @@ make_set "$WORK/incoming-rel" 0.0.4
 (cd "$R" && bash scripts/route-packages.sh --channel stable "$WORK/incoming-rel" >/dev/null)
 (cd "$R" && bash scripts/gen-checksums.sh >/dev/null)
 MSG="release mode records the dispatched release and keeps the committed daily build"
-check bash -c "cd '$R' && UPSTREAM_TAG=v0.0.4-alpha UPSTREAM_COMMIT=1111111111111111111111111111111111111111 UPSTREAM_BUILT_ON=2027-01-10T00:00:00Z SOURCE_DATE_EPOCH=1790000000 bash scripts/generate-docs.sh >/dev/null && grep -q '^| 0.0.4-1+ubuntu24.04 | noble | amd64 | v0.0.4-alpha | 1111111111111111111111111111111111111111 |' PROVENANCE.md && grep -q '^| 0.0.4~git20261231.1-1+ubuntu24.04 | noble | 9c53975d433aecd3d51ed1d30d51536763ab3f87 |' PROVENANCE.md"
+check bash -c "cd '$R' && UPSTREAM_TAG=v0.0.4-alpha UPSTREAM_COMMIT=1111111111111111111111111111111111111111 UPSTREAM_BUILT_ON=2027-01-10T00:00:00Z SOURCE_DATE_EPOCH=1790000000 bash scripts/generate-docs.sh >/dev/null && grep -q '^| 0.0.4-1+ubuntu20.04 | focal | amd64 | v0.0.4-alpha | 1111111111111111111111111111111111111111 |' PROVENANCE.md && grep -q '^| 0.0.4-1+ubuntu24.04 | noble | amd64 | v0.0.4-alpha | 1111111111111111111111111111111111111111 |' PROVENANCE.md && grep -q '^| 0.0.4~git20261231.1-1+ubuntu24.04 | noble | 9c53975d433aecd3d51ed1d30d51536763ab3f87 |' PROVENANCE.md"
+MSG="README collapses the release into one row with a 2X.04 pattern across all four suites"
+check bash -c "grep -q '^| 0.0.4-1+ubuntu2X.04 | v0.0.4-alpha | 1111111111111111111111111111111111111111 |' '$R/README.md'"
 MSG="BUILDING.md is re-rendered in release mode"
 check bash -c "grep -q 'v0.0.4-alpha' '$R/BUILDING.md' && grep -q '1111111111111111111111111111111111111111' '$R/BUILDING.md'"
 
 cp "$SRC_ROOT/PROVENANCE.md" "$R/PROVENANCE.md"   # no daily-build record
-(cd "$R" && rm -f pool/noble/main/*0.0.4-1* pool/jammy/main/*0.0.4-1* pool/resolute/main/*0.0.4-1* && bash scripts/gen-checksums.sh >/dev/null)
+(cd "$R" && rm -f pool/focal/main/*0.0.4-1* pool/noble/main/*0.0.4-1* pool/jammy/main/*0.0.4-1* pool/resolute/main/*0.0.4-1* && bash scripts/gen-checksums.sh >/dev/null)
 MSG="a daily build without provenance (not dispatched, not recorded) is a hard error"
 check bash -c "!(cd '$R' && NIGHTLY_VERSION=0.0.4~git20261231.9 NIGHTLY_COMMIT=9c53975d433aecd3d51ed1d30d51536763ab3f87 NIGHTLY_BUILT_ON=2026-12-31T09:00:00Z bash scripts/generate-docs.sh >/dev/null 2>&1)"
 MSG="running without any input is an error"
@@ -299,6 +301,8 @@ MSG="install.sh --help documents --unstable"
 check bash -c "bash '$SRC_ROOT/install.sh' --help | grep -q -- '--unstable'"
 MSG="install.sh rejects unknown options"
 check bash -c "! bash '$SRC_ROOT/install.sh' --bogus >/dev/null 2>&1"
+MSG="install.sh accepts Ubuntu 20.04 (focal) and warns it is a best-effort backport"
+check bash -c "grep -q '20.04) SUITE=\"focal\"' '$SRC_ROOT/install.sh' && grep -q 'focal|jammy|noble|resolute' '$SRC_ROOT/install.sh' && grep -q 'best-effort backport' '$SRC_ROOT/install.sh'"
 MSG="scripts/add-php-guard-repo.sh stays identical to install.sh"
 check cmp -s "$SRC_ROOT/install.sh" "$SRC_ROOT/scripts/add-php-guard-repo.sh"
 
