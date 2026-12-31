@@ -49,7 +49,25 @@ gzip -9c "$BIN/Packages" > "$BIN/Packages.gz"
 
 # 2. Source packages index (if any .dsc exist)
 if compgen -G "pool/${SUITE}/main/*.dsc" > /dev/null; then
-  dpkg-scansources "pool/${SUITE}/main" /dev/null > "$SRC/Sources"
+  # dpkg-scansources SKIPS a .dsc whose checksum fields are malformed (e.g.
+  # a sha256 digest in the `Files:` field, which must hold MD5), reports it
+  # on stderr, exits 0 — and the Sources index would come out silently
+  # empty ("apt-get source" broken, CI green).  Fail the run instead: any
+  # stderr output or a non-zero exit is a broken source package.
+  scan_err="$(mktemp)"
+  scan_rc=0
+  dpkg-scansources "pool/${SUITE}/main" /dev/null > "$SRC/Sources" 2> "$scan_err" || scan_rc=$?
+  if [ "$scan_rc" -ne 0 ] || [ -s "$scan_err" ]; then
+    cat "$scan_err" >&2
+    rm -f "$scan_err"
+    echo "ERROR: dpkg-scansources reported problems for pool/${SUITE}/main — Sources index not regenerated." >&2
+    exit 1
+  fi
+  rm -f "$scan_err"
+  if [ ! -s "$SRC/Sources" ]; then
+    echo "ERROR: dpkg-scansources produced an empty Sources index although pool/${SUITE}/main contains .dsc files." >&2
+    exit 1
+  fi
   gzip -9c "$SRC/Sources" > "$SRC/Sources.gz"
 else
   # Empty Sources so apt does not complain

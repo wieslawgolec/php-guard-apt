@@ -50,6 +50,11 @@ EOF
 
 # make_src <dir> <base> : a minimal, parseable source package
 # (<base>.tar.gz + <base>.dsc), named like tools/package.sh names them.
+# The `Files:` field carries an MD5 digest (the format dpkg-scansources
+# requires); the sha256 goes into `Checksums-Sha256:` — exactly what a
+# fixed tools/package.sh emits.  (A fixture that put sha256 into `Files:`
+# once masked a bug where dpkg-scansources silently dropped every source
+# entry and the published Sources index came out empty.)
 make_src() {
   local dir="$1" base="$2"
   mkdir -p "$dir"
@@ -62,6 +67,8 @@ Architecture: any
 Version: ${base#*_}
 Maintainer: Test <test@example.invalid>
 Files:
+ $(md5sum "$dir/${base}.tar.gz" | cut -d' ' -f1) $(stat -c%s "$dir/${base}.tar.gz") ${base}.tar.gz
+Checksums-Sha256:
  $(sha256sum "$dir/${base}.tar.gz" | cut -d' ' -f1) $(stat -c%s "$dir/${base}.tar.gz") ${base}.tar.gz
 EOF
 }
@@ -257,6 +264,31 @@ MSG="the nightly suite is marked NotAutomatic / ButAutomaticUpgrades"
 check bash -c "grep -qx 'NotAutomatic: yes' '$R/dists/noble-unstable/Release' && grep -qx 'ButAutomaticUpgrades: yes' '$R/dists/noble-unstable/Release'"
 MSG="the stable suite is not marked NotAutomatic"
 check bash -c "! grep -q '^NotAutomatic:' '$R/dists/noble/Release'"
+
+MSG="the Sources index lists the source package (MD5 Files + Checksums-Sha256)"
+check bash -c "grep -q '^Package: php8.6-guard$' '$R/dists/noble-unstable/main/source/Sources' && grep -A1 '^Files:' '$R/dists/noble-unstable/main/source/Sources' | grep -Eq ' [0-9a-f]{32} ' && grep -q '^Checksums-Sha256:' '$R/dists/noble-unstable/main/source/Sources'"
+
+MSG="gen-checksums.sh writes MD5SUMS covering the same files as SHA256SUMS"
+check bash -c "cd '$R' && bash scripts/gen-checksums.sh >/dev/null && test -s MD5SUMS && test \"\$(cut -d' ' -f3- MD5SUMS | sort)\" = \"\$(cut -d' ' -f3- SHA256SUMS | sort)\" && md5sum -c --quiet MD5SUMS"
+
+# Regression guard: a .dsc carrying a sha256 digest in its `Files:` field
+# (the form published before the fix) makes dpkg-scansources skip the
+# entry, print to stderr and exit 0 — which used to produce a silently
+# empty Sources index with CI green.  update-repo.sh must fail loudly.
+BADBASE="php8.6-guard_0.0.4~git20261231.1-1+ubuntu24.04"
+BADPOOL="$R/pool/noble-unstable/main"
+cat > "$BADPOOL/$BADBASE.dsc" <<EOF
+Format: 3.0 (native)
+Source: php8.6-guard
+Binary: php8.6-guard
+Architecture: any
+Version: 0.0.4~git20261231.1-1+ubuntu24.04
+Maintainer: Test <test@example.invalid>
+Files:
+ $(sha256sum "$BADPOOL/$BADBASE.tar.gz" | cut -d' ' -f1) $(stat -c%s "$BADPOOL/$BADBASE.tar.gz") $BADBASE.tar.gz
+EOF
+MSG="a .dsc with sha256 in the Files field makes update-repo.sh fail loudly"
+check bash -c "!(cd '$R' && bash scripts/update-repo.sh noble-unstable >/dev/null 2>&1)"
 
 # ===========================================================================
 echo "=== generate-docs.sh ==="

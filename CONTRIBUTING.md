@@ -38,11 +38,11 @@ these steps automatically:
 2. Copy binaries and source packages into `pool/<codename>/main/`
    (`scripts/route-packages.sh --channel stable`).
 3. Regenerate APT metadata (`dists/`) with `scripts/rebuild-indexes.sh`.
-4. Run `scripts/gen-checksums.sh` and commit `SHA256SUMS`.
+4. Run `scripts/gen-checksums.sh` and commit `SHA256SUMS` and `MD5SUMS`.
 5. Update `PROVENANCE.md` and `CHANGELOG.md` (the metadata files are rendered by
    `scripts/generate-docs.sh`; `CHANGELOG.md` is edited by hand).
-6. Commit and push; confirm GitHub Pages serves the updated `dists/` and
-   `SHA256SUMS`.
+6. Commit and push; confirm GitHub Pages serves the updated `dists/`,
+   `SHA256SUMS` and `MD5SUMS`.
 
 ## Daily builds (unstable)
 

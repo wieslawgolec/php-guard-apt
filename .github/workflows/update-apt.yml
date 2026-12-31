@@ -12,7 +12,7 @@ on:
   workflow_dispatch: # manual run: publishes the latest GitHub release
 
 permissions:
-  contents: write     # commit pool/ and SHA256SUMS back to main
+  contents: write     # commit pool/, SHA256SUMS, MD5SUMS and docs back to main
   pages: write
   id-token: write
 
@@ -95,11 +95,13 @@ jobs:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
         run: bash scripts/rebuild-indexes.sh --pocket "$POCKET"
 
-      - name: Regenerate SHA256SUMS
+      - name: Regenerate SHA256SUMS and MD5SUMS
         run: |
           bash scripts/gen-checksums.sh
           echo "=== SHA256SUMS ==="
           cat SHA256SUMS
+          echo "=== MD5SUMS ==="
+          cat MD5SUMS
 
       - name: Regenerate docs
         run: bash scripts/generate-docs.sh
@@ -110,11 +112,11 @@ jobs:
           SOURCE_DATE_EPOCH: ${{ steps.release.outputs.source_date_epoch }}
           NIGHTLY_POCKET:  ${{ env.POCKET }}
 
-      - name: Commit pool,SHA256SUMS and docs back to main
+      - name: Commit pool, checksums and docs back to main
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A pool SHA256SUMS PROVENANCE.md BUILDING.md README.md
+          git add -A pool SHA256SUMS MD5SUMS PROVENANCE.md BUILDING.md README.md
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
@@ -128,6 +130,7 @@ jobs:
           cp -r dists pool public/
           cp KEY.gpg public/KEY.gpg
           cp SHA256SUMS public/SHA256SUMS
+          cp MD5SUMS public/MD5SUMS
           # Served so that the README one-liner
           #   curl -fsSL .../install.sh | sudo bash
           # works.

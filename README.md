@@ -205,6 +205,14 @@ curl -fsSLO https://wieslawgolec.github.io/php-guard-apt/SHA256SUMS
 sha256sum -c SHA256SUMS --ignore-missing
 ```
 
+The same file set is also published as MD5, for environments without SHA-256
+tooling:
+
+```bash
+curl -fsSLO https://wieslawgolec.github.io/php-guard-apt/MD5SUMS
+md5sum -c MD5SUMS --ignore-missing
+```
+
 Optional: verify the package signature itself with `debsig-verify`. This
 requires a debsig policy in `/etc/debsig/policies/02C16DC0E54DFF6C/`. See
 `man debsig-verify` for the policy format.
