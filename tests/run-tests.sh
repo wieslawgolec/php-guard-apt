@@ -309,6 +309,9 @@ check bash -c "grep -q '^| 0.0.4~git20261231.1-1+ubuntu2X.04 | 9c53975d433aecd3d
 MSG="stable rows keep their recorded provenance in nightly mode"
 check bash -c "grep -q '^| 0.0.3-1+ubuntu24.04 | noble | amd64 | v0.0.3-alpha | 02090d81eff6c6902f1140bf734526ac5f6e6630 |' '$R/PROVENANCE.md'"
 
+MSG="daily-build rows are sorted newest Ubuntu release first (resolute above focal)"
+check bash -c "cd '$R' && test \"\$(grep -m1 '^| 0\\.0\\.4~git' PROVENANCE.md | cut -d'|' -f2)\" = ' 0.0.4~git20261231.1-1+ubuntu26.04 ' && test \"\$(grep '^| 0\\.0\\.4~git' PROVENANCE.md | tail -1 | cut -d'|' -f2)\" = ' 0.0.4~git20261231.1-1+ubuntu20.04 '"
+
 make_set "$WORK/incoming-rel" 0.0.4
 (cd "$R" && bash scripts/route-packages.sh --channel stable "$WORK/incoming-rel" >/dev/null)
 (cd "$R" && bash scripts/gen-checksums.sh >/dev/null)
@@ -318,6 +321,11 @@ MSG="README collapses the release into one row with a 2X.04 pattern across all f
 check bash -c "grep -q '^| 0.0.4-1+ubuntu2X.04 | v0.0.4-alpha | 1111111111111111111111111111111111111111 |' '$R/README.md'"
 MSG="BUILDING.md is re-rendered in release mode"
 check bash -c "grep -q 'v0.0.4-alpha' '$R/BUILDING.md' && grep -q '1111111111111111111111111111111111111111' '$R/BUILDING.md'"
+
+MSG="stable rows are sorted newest release first, newest version first, focal last"
+check bash -c "cd '$R' && test \"\$(grep -m1 '^| 0\\.0\\.4-1' PROVENANCE.md | cut -d'|' -f2)\" = ' 0.0.4-1+ubuntu26.04 ' && test \"\$(grep -m1 '^| 0\\.0\\.3-' PROVENANCE.md | cut -d'|' -f2)\" = ' 0.0.3-1+ubuntu26.04 ' && test \"\$(grep '^| 0\\.0\\.4-1' PROVENANCE.md | tail -1 | cut -d'|' -f2)\" = ' 0.0.4-1+ubuntu20.04 '"
+MSG="README provenance rows are sorted newest version first (0.0.4 above 0.0.3)"
+check bash -c "cd '$R' && test \"\$(grep -m1 '^| 0\\.0\\.4-1' README.md | cut -d'|' -f2)\" = ' 0.0.4-1+ubuntu2X.04 ' && test \"\$(grep -m1 '^| 0\\.0\\.3-' README.md | cut -d'|' -f2)\" = ' 0.0.3-1+ubuntu2X.04 '"
 
 cp "$SRC_ROOT/PROVENANCE.md" "$R/PROVENANCE.md"   # no daily-build record
 (cd "$R" && rm -f pool/focal/main/*0.0.4-1* pool/noble/main/*0.0.4-1* pool/jammy/main/*0.0.4-1* pool/resolute/main/*0.0.4-1* && bash scripts/gen-checksums.sh >/dev/null)

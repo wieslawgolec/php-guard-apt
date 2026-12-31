@@ -6,6 +6,9 @@ from. It is updated as part of every release and every daily build (see
 
 ## Current packages
 
+Rows are sorted newest first: the newest supported Ubuntu release first, and
+within a release the newest package version first.
+
 | APT version                  | Ubuntu codename | Architecture | Upstream tag   | Upstream commit                          | Built on   | Build script          |
 |------------------------------|-----------------|--------------|----------------|------------------------------------------|------------|-----------------------|
 {{PACKAGE_ROWS}}
@@ -16,13 +19,13 @@ Each PHP version produces a separate binary package (`php7.0-guard` through `php
 
 Daily builds are built from the tip of the upstream `main` branch whenever it
 changes (the repository checks daily; an unchanged upstream produces no build)
-and are published to the `focal-unstable`, `jammy-unstable`, `noble-unstable`
-and `resolute-unstable` suites. Only the newest build is kept: each publish
-removes the previous one, so this table lists exactly one build. There is no
-upstream tag — the commit is the identity of the build. The `focal` rows are a
-best-effort backport: Ubuntu 20.04 is end-of-life, so the packages are built
-in an `ubuntu:20.04` container with PHP compiled from source, and the support
-is not guaranteed and may be discontinued at any time.
+and are published to the `resolute-unstable`, `noble-unstable`,
+`jammy-unstable` and `focal-unstable` suites. Only the newest build is kept:
+each publish removes the previous one, so this table lists exactly one build.
+There is no upstream tag — the commit is the identity of the build.
+The `focal` rows are a best-effort backport: Ubuntu 20.04 is end-of-life,
+so the packages are built in an `ubuntu:20.04` container with PHP compiled
+from source, and the support is not guaranteed and may be discontinued at any time.
 
 | APT version                  | Ubuntu codename | Upstream commit                          | Built on   | Build script          |
 |------------------------------|-----------------|------------------------------------------|------------|-----------------------|

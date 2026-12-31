@@ -55,9 +55,20 @@
 #                   differs across entries becomes 'X'. E.g. 20.04/22.04/24.04/26.04
 #                   → 2X.04, 22.04/32.04 → X2.04, 22.04/33.04 → XX.04.
 #
+# Row ordering rules (all four tables):
+#   Primary key  : Ubuntu release, NEWEST first (26.04 → 20.04), so the top row
+#                  is the newest package for the newest supported release.
+#   Secondary key: apt version, NEWEST first (0.0.4 → 0.0.1; a daily build
+#                  sorts below its released version). README rows collapse the
+#                  Ubuntu suffixes, so their position is decided by the newest
+#                  release in the group, then the version.
+#   SHA256SUMS is walked in path order (focal first, oldest release first), so
+#   the rows are sorted explicitly; input order does not matter.
+#
 # Any unsubstituted token left after rendering is a hard error.
 #
 set -euo pipefail
+export LC_ALL=C
 
 # --- required inputs ---------------------------------------------------------
 
@@ -135,6 +146,47 @@ split_version() {
 # Is this pool path a daily-build pool?  pool/jammy-unstable/main/... → yes
 is_nightly_path() {
   [[ "$1" == pool/*-"$POCKET"/main/* ]]
+}
+
+# --- row ordering -------------------------------------------------------------
+# Every table is sorted newest-first: newest supported Ubuntu release first,
+# then the newest apt version first (see the header comment).
+
+# "26.04" → "0026.0004" so that lexicographic order equals numeric order
+# (also correct for future one- or three-digit majors like 9.10 / 128.04).
+# An empty or unrecognized suffix gets the lowest key and sorts last.
+ubuntu_sort_key() {
+  local num="${1:-}"
+  if [[ "$num" =~ ^([0-9]+)\.([0-9]+)$ ]]; then
+    printf '%04d.%04d\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+  else
+    printf '0000.0000\n'
+  fi
+}
+
+# Sort a rows file in place (one "| apt-version | … |" row per line):
+# primary key Ubuntu release descending, secondary key apt version descending.
+sort_apt_rows() {
+  local f="$1" tmp
+  tmp="$(mktemp)"
+  awk -F'|' '{
+    ver = $2
+    gsub(/^[ \t]+/, "", ver); gsub(/[ \t]+$/, "", ver)
+    ubuntu = "0000.0000"
+    i = index(ver, "+ubuntu")
+    if (i > 0) {
+      num = substr(ver, i + 7)          # length("+ubuntu") == 7
+      if (num ~ /^[0-9]+\.[0-9]+$/) {
+        split(num, a, ".")
+        ubuntu = sprintf("%04d.%04d", a[1], a[2])
+      }
+    }
+    base = ver; sub(/\+ubuntu.*$/, "", base)
+    printf "%s\t%s\t%s\n", ubuntu, base, $0
+  }' "$f" \
+    | sort -t "$(printf '\t')" -k1,1r -k2,2Vr \
+    | cut -f3- > "$tmp"
+  mv "$tmp" "$f"
 }
 
 # Given a list of ubuntu numbers, e.g. "22.04" "24.04" "26.04", return a
@@ -337,14 +389,35 @@ if [[ -f SHA256SUMS ]]; then
   done < SHA256SUMS
 fi
 
-# Emit README rows — one per group, ubuntu suffix collapsed to a pattern.
+# Emit README rows — one per group, ubuntu suffix collapsed to a pattern,
+# newest Ubuntu release first, then the newest version first.
 emit_readme_rows() {
   # $1 = name of the associative array holding "ubuntu;suffixes" per group,
   # $2 = name of the indexed array with the group keys in first-seen order,
   # $3 = output file.
   local -n groups="$1" order="$2"
   local group_key base_ver a b ubuntu_parts non_empty p version_display pattern
+  local keys_file sorted ubuntu_key best_key parts
+
+  # Sort key per group: newest Ubuntu release in the group, then the apt
+  # version. The group keys are then walked in sorted order.
+  keys_file="$(mktemp)"
   for group_key in "${order[@]}"; do
+    IFS='|' read -r base_ver a b <<< "$group_key"
+    IFS=';' read -ra parts <<< "${groups[$group_key]}"
+    best_key="0000.0000"
+    for p in "${parts[@]}"; do
+      [[ -n "$p" ]] || continue
+      ubuntu_key="$(ubuntu_sort_key "$p")"
+      if [[ "$ubuntu_key" > "$best_key" ]]; then best_key="$ubuntu_key"; fi
+    done
+    printf '%s\t%s\t%s\n' "$best_key" "$base_ver" "$group_key" >> "$keys_file"
+  done
+
+  sorted="$(mktemp)"
+  sort -t "$(printf '\t')" -k1,1r -k2,2Vr "$keys_file" > "$sorted"
+
+  while IFS=$'\t' read -r _key _ver group_key; do
     IFS='|' read -r base_ver a b <<< "$group_key"
     IFS=';' read -ra ubuntu_parts <<< "${groups[$group_key]}"
 
@@ -363,11 +436,17 @@ emit_readme_rows() {
     fi
 
     printf '| %s | %s | %s |\n' "$version_display" "$a" "$b" >> "$3"
-  done
+  done < "$sorted"
+
+  rm -f "$keys_file" "$sorted"
 }
 
 emit_readme_rows readme_groups readme_group_order "$readme_rows_file"
 emit_readme_rows readme_nightly_groups readme_nightly_group_order "$readme_nightly_rows_file"
+
+# Newest-first ordering of the per-suite tables (PROVENANCE.md).
+sort_apt_rows "$rows_file"
+sort_apt_rows "$nightly_rows_file"
 
 export PACKAGE_ROWS_FILE="$rows_file"
 export README_PACKAGE_ROWS_FILE="$readme_rows_file"

@@ -29,10 +29,10 @@ php-guard is a PHP extension that hooks a set of dangerous functions (`exec`, `s
 
 | Ubuntu release | Codename  | Architecture | Status                 |
 |----------------|-----------|--------------|------------------------|
-| 20.04          | focal     | amd64        | backport (best effort) |
-| 22.04          | jammy     | amd64        | supported              |
-| 24.04          | noble     | amd64        | supported              |
 | 26.04          | resolute  | amd64        | supported              |
+| 24.04          | noble     | amd64        | supported              |
+| 22.04          | jammy     | amd64        | supported              |
+| 20.04          | focal     | amd64        | backport (best effort) |
 
 Releases are dropped when upstream `php-guard` stops supporting them or when
 the Ubuntu release reaches end of standard support. Removals are announced in
@@ -47,7 +47,7 @@ the Ubuntu release reaches end of standard support. Removals are announced in
 > build anything long-term on it.
 
 The same four releases receive [daily builds](#daily-builds-unstable) in the
-`focal-unstable`, `jammy-unstable`, `noble-unstable` and `resolute-unstable`
+`resolute-unstable`, `noble-unstable`, `jammy-unstable` and `focal-unstable`
 suites.
 
 ## Installation
@@ -72,7 +72,7 @@ Expected fingerprint:
 83A9447CFD128D8AC1782BEB02C16DC0E54DFF6C
 ```
 
-Then add the repository (replace `noble` with your release codename: `focal`, `jammy`, `noble`, or `resolute`):
+Then add the repository (replace `noble` with your release codename: `resolute`, `noble`, `jammy`, or `focal`):
 
 ```bash
 echo "deb [signed-by=/etc/apt/keyrings/php-guard.gpg arch=amd64] \
@@ -219,14 +219,17 @@ requires a debsig policy in `/etc/debsig/policies/02C16DC0E54DFF6C/`. See
 
 ## Package provenance
 
-Each published package corresponds to a specific upstream commit:
+Each published package corresponds to a specific upstream commit. The tables
+in this README and in [PROVENANCE.md](PROVENANCE.md) are sorted newest first:
+the newest supported Ubuntu release first, and within a release the newest
+package version first.
 
 | APT package version          | Upstream tag     | Built from                          |
 |------------------------------|------------------|-------------------------------------|
 | 0.0.4-1+ubuntu2X.04 | v0.0.4-alpha | a54e9f88efa47c6e6df5cafdb38e349cebc0e0f9 |
-| 0.0.1-1+ubuntu2X.04 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 |
-| 0.0.2-1+ubuntu2X.04 | v0.0.2-alpha | 2e95ec1e775cb9db95f134551701e74d13d36187 |
 | 0.0.3-1+ubuntu2X.04 | v0.0.3-alpha | 02090d81eff6c6902f1140bf734526ac5f6e6630 |
+| 0.0.2-1+ubuntu2X.04 | v0.0.2-alpha | 2e95ec1e775cb9db95f134551701e74d13d36187 |
+| 0.0.1-1+ubuntu2X.04 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 |
 
 Source packages are published alongside binaries so `apt-get source php8.6-guard` (or `php-guard`) works. See [PROVENANCE.md](PROVENANCE.md) for the full mapping and build inputs.
 
