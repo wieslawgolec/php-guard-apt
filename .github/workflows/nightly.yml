@@ -142,7 +142,7 @@ jobs:
 
     steps:
       - name: Checkout upstream php-guard at the resolved commit
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ needs.prepare.outputs.upstream_commit }}
@@ -270,7 +270,7 @@ jobs:
       # restored prefix would pin an old snapshot instead of following main.
       - name: Restore cached PHP build
         if: matrix.php != '8.7'
-        uses: actions/cache@v7
+        uses: actions/cache@v6
         with:
           path: /usr/local/php/${{ matrix.php }}
           key: focal-php-${{ matrix.php }}-nts-v1
