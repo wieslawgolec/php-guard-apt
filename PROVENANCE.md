@@ -6,21 +6,24 @@ from. It is updated as part of every release and every daily build (see
 
 ## Current packages
 
+Rows are sorted newest first: the newest supported Ubuntu release first, and
+within a release the newest package version first.
+
 | APT version                  | Ubuntu codename | Architecture | Upstream tag   | Upstream commit                          | Built on   | Build script          |
 |------------------------------|-----------------|--------------|----------------|------------------------------------------|------------|-----------------------|
 | 0.0.4-1+ubuntu26.04 | resolute | amd64 | v0.0.4-alpha | a54e9f88efa47c6e6df5cafdb38e349cebc0e0f9 | 2026-12-31T04:36:15Z | `tools/package.sh` |
-| 0.0.4-1+ubuntu24.04 | noble | amd64 | v0.0.4-alpha | a54e9f88efa47c6e6df5cafdb38e349cebc0e0f9 | 2026-12-31T04:36:15Z | `tools/package.sh` |
-| 0.0.4-1+ubuntu22.04 | jammy | amd64 | v0.0.4-alpha | a54e9f88efa47c6e6df5cafdb38e349cebc0e0f9 | 2026-12-31T04:36:15Z | `tools/package.sh` |
-| 0.0.4-1+ubuntu20.04 | focal | amd64 | v0.0.4-alpha | a54e9f88efa47c6e6df5cafdb38e349cebc0e0f9 | 2026-12-31T04:36:15Z | `tools/package.sh` |
 | 0.0.3-1+ubuntu26.04 | resolute | amd64 | v0.0.3-alpha | 02090d81eff6c6902f1140bf734526ac5f6e6630 | 2026-12-29T03:27:18Z | `tools/package.sh` |
-| 0.0.3-1+ubuntu24.04 | noble | amd64 | v0.0.3-alpha | 02090d81eff6c6902f1140bf734526ac5f6e6630 | 2026-12-29T03:27:18Z | `tools/package.sh` |
-| 0.0.3-1+ubuntu22.04 | jammy | amd64 | v0.0.3-alpha | 02090d81eff6c6902f1140bf734526ac5f6e6630 | 2026-12-29T03:27:18Z | `tools/package.sh` |
 | 0.0.2-1+ubuntu26.04 | resolute | amd64 | v0.0.2-alpha | 2e95ec1e775cb9db95f134551701e74d13d36187 | 2026-12-28T06:56:33Z | `tools/package.sh` |
-| 0.0.2-1+ubuntu24.04 | noble | amd64 | v0.0.2-alpha | 2e95ec1e775cb9db95f134551701e74d13d36187 | 2026-12-28T06:56:33Z | `tools/package.sh` |
-| 0.0.2-1+ubuntu22.04 | jammy | amd64 | v0.0.2-alpha | 2e95ec1e775cb9db95f134551701e74d13d36187 | 2026-12-28T06:56:33Z | `tools/package.sh` |
 | 0.0.1-1+ubuntu26.04 | resolute | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:33:30Z | `tools/package.sh` |
+| 0.0.4-1+ubuntu24.04 | noble | amd64 | v0.0.4-alpha | a54e9f88efa47c6e6df5cafdb38e349cebc0e0f9 | 2026-12-31T04:36:15Z | `tools/package.sh` |
+| 0.0.3-1+ubuntu24.04 | noble | amd64 | v0.0.3-alpha | 02090d81eff6c6902f1140bf734526ac5f6e6630 | 2026-12-29T03:27:18Z | `tools/package.sh` |
+| 0.0.2-1+ubuntu24.04 | noble | amd64 | v0.0.2-alpha | 2e95ec1e775cb9db95f134551701e74d13d36187 | 2026-12-28T06:56:33Z | `tools/package.sh` |
 | 0.0.1-1+ubuntu24.04 | noble | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:33:30Z | `tools/package.sh` |
+| 0.0.4-1+ubuntu22.04 | jammy | amd64 | v0.0.4-alpha | a54e9f88efa47c6e6df5cafdb38e349cebc0e0f9 | 2026-12-31T04:36:15Z | `tools/package.sh` |
+| 0.0.3-1+ubuntu22.04 | jammy | amd64 | v0.0.3-alpha | 02090d81eff6c6902f1140bf734526ac5f6e6630 | 2026-12-29T03:27:18Z | `tools/package.sh` |
+| 0.0.2-1+ubuntu22.04 | jammy | amd64 | v0.0.2-alpha | 2e95ec1e775cb9db95f134551701e74d13d36187 | 2026-12-28T06:56:33Z | `tools/package.sh` |
 | 0.0.1-1+ubuntu22.04 | jammy | amd64 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 | 2026-12-25T06:33:30Z | `tools/package.sh` |
+| 0.0.4-1+ubuntu20.04 | focal | amd64 | v0.0.4-alpha | a54e9f88efa47c6e6df5cafdb38e349cebc0e0f9 | 2026-12-31T04:36:15Z | `tools/package.sh` |
 
 Each PHP version produces a separate binary package (`php7.0-guard` through `php8.7-guard`). All share the same upstream commit and packaging revision.
 
@@ -28,17 +31,20 @@ Each PHP version produces a separate binary package (`php7.0-guard` through `php
 
 Daily builds are built from the tip of the upstream `main` branch whenever it
 changes (the repository checks daily; an unchanged upstream produces no build)
-and are published to the `focal-unstable`, `jammy-unstable`, `noble-unstable`
-and `resolute-unstable` suites. Only the newest build is kept: each publish
-removes the previous one, so this table lists exactly one build. There is no
-upstream tag — the commit is the identity of the build. The `focal` rows are a
-best-effort backport: Ubuntu 20.04 is end-of-life, so the packages are built
-in an `ubuntu:20.04` container with PHP compiled from source, and the support
-is not guaranteed and may be discontinued at any time.
+and are published to the `resolute-unstable`, `noble-unstable`,
+`jammy-unstable` and `focal-unstable` suites. Only the newest build is kept:
+each publish removes the previous one, so this table lists exactly one build.
+There is no upstream tag — the commit is the identity of the build.
+The `focal` rows are a best-effort backport: Ubuntu 20.04 is end-of-life,
+so the packages are built in an `ubuntu:20.04` container with PHP compiled
+from source, and the support is not guaranteed and may be discontinued at any time.
 
 | APT version                  | Ubuntu codename | Upstream commit                          | Built on   | Build script          |
 |------------------------------|-----------------|------------------------------------------|------------|-----------------------|
-
+| 0.0.5~git20261231.1-1+ubuntu26.04 | resolute | 4731e0d1fe0f08deedabebff96230ed97e25ffe1 | 2026-12-31T10:32:41Z | `tools/package.sh` |
+| 0.0.5~git20261231.1-1+ubuntu24.04 | noble | 4731e0d1fe0f08deedabebff96230ed97e25ffe1 | 2026-12-31T10:32:41Z | `tools/package.sh` |
+| 0.0.5~git20261231.1-1+ubuntu22.04 | jammy | 4731e0d1fe0f08deedabebff96230ed97e25ffe1 | 2026-12-31T10:32:41Z | `tools/package.sh` |
+| 0.0.5~git20261231.1-1+ubuntu20.04 | focal | 4731e0d1fe0f08deedabebff96230ed97e25ffe1 | 2026-12-31T10:32:41Z | `tools/package.sh` |
 
 The version is `<upstream base>~git<YYYYMMDD>.<build>` for a version that has
 not been released yet and `<upstream base>+git<YYYYMMDD>.<build>` once it has

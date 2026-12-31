@@ -171,7 +171,7 @@ curl -fsSL https://wieslawgolec.github.io/php-guard-apt/install.sh | sudo bash -
 
 | APT package version          | Built from (`main` commit)          | Built on                            |
 |------------------------------|-------------------------------------|-------------------------------------|
-
+| 0.0.5~git20261231.1-1+ubuntu2X.04 | 4731e0d1fe0f08deedabebff96230ed97e25ffe1 | 2026-12-31T10:32:41Z |
 
 Source packages are published alongside the binaries. See
 [PROVENANCE.md](PROVENANCE.md) for the per-suite mapping and
