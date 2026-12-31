@@ -2,7 +2,7 @@
 All notable changes to this APT repository are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [Unreleased 0.0.5-alpha]
 
 ## [0.0.4-alpha] - 2026-12-31
 
