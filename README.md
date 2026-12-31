@@ -8,6 +8,7 @@ served from GitHub Pages.
 - [What is php-guard](#what-is-php-guard)
 - [Supported releases](#supported-releases)
 - [Installation](#installation)
+- [Daily builds (unstable)](#daily-builds-unstable)
 - [Verifying the signing key](#verifying-the-signing-key)
 - [Verifying a downloaded package](#verifying-a-downloaded-package)
 - [Package provenance](#package-provenance)
@@ -35,6 +36,9 @@ php-guard is a PHP extension that hooks a set of dangerous functions (`exec`, `s
 Releases are dropped when upstream `php-guard` stops supporting them or when
 the Ubuntu release reaches end of standard support. Removals are announced in
 [CHANGELOG.md](CHANGELOG.md).
+
+The same three releases receive [daily builds](#daily-builds-unstable) in the
+`jammy-unstable`, `noble-unstable` and `resolute-unstable` suites.
 
 ## Installation
 
@@ -87,6 +91,81 @@ apt-cache policy php8.6-guard
 # or
 apt-cache policy php-guard
 ```
+
+## Daily builds (unstable)
+
+Whenever the upstream `main` branch of `php-guard` changes, a build of it is
+published to a separate suite per Ubuntu release. The repository is checked
+every night, but on a day when upstream is unchanged nothing is built and
+nothing is committed — a new build appears exactly when there is new code.
+The suites hold **exactly one build**: each publish replaces the previous
+one, so the repository never accumulates daily builds. Use them to test the
+next release before it is tagged; they are unsupported and may be broken.
+
+### Version scheme
+
+A daily build is versioned after the upstream version it was built from, plus
+the build date (UTC) and a build number:
+
+| Situation                                   | APT version                      | Sorts                                    |
+|---------------------------------------------|----------------------------------|------------------------------------------|
+| upstream version not released yet           | `0.0.4~git20261231.1-1+ubuntu24.04` | above `0.0.3`, **below** `0.0.4`      |
+| upstream version already released           | `0.0.4+git20270105.1-1+ubuntu24.04` | **above** `0.0.4`, below `0.0.5`      |
+
+`~` sorts before the plain version and `+` after it, so publishing a release
+always supersedes the daily builds of that version and a daily build of an
+unreleased version always upgrades from the previous release. The build
+number is `1` for the first build of a day and increases when the workflow
+is re-run on the same day.
+
+### Enabling the daily builds
+
+Add the `-unstable` suite next to the stable one (keep the stable line: it is
+what the daily build falls back to once the release is published). The
+signing key is the same.
+
+```bash
+echo "deb [signed-by=/etc/apt/keyrings/php-guard.gpg arch=amd64] \
+https://wieslawgolec.github.io/php-guard-apt noble-unstable main" \
+  | sudo tee /etc/apt/sources.list.d/php-guard-unstable.list
+sudo apt-get update
+```
+
+The unstable suites are marked `NotAutomatic` / `ButAutomaticUpgrades`, so
+adding the line changes nothing on its own. Install a daily build explicitly:
+
+```bash
+apt-cache policy php8.6-guard               # shows the unstable candidate
+sudo apt-get install -t noble-unstable php8.6-guard
+```
+
+From then on `apt-get upgrade` moves the installed daily build to the newest
+one, and to the stable release as soon as it is published (its version is
+higher). To return to the stable release, remove the unstable entry, run
+`apt-get update` and install the stable version explicitly:
+
+```bash
+sudo rm /etc/apt/sources.list.d/php-guard-unstable.list
+sudo apt-get update
+apt-cache policy php8.6-guard               # lists the stable version(s)
+sudo apt-get install php8.6-guard=<stable version>
+```
+
+To add both suites in one go, run the installer with `--unstable`:
+
+```bash
+curl -fsSL https://wieslawgolec.github.io/php-guard-apt/install.sh | sudo bash -s -- --unstable
+```
+
+### Current daily build
+
+| APT package version          | Built from (`main` commit)          | Built on                            |
+|------------------------------|-------------------------------------|-------------------------------------|
+
+
+Source packages are published alongside the binaries. See
+[PROVENANCE.md](PROVENANCE.md) for the per-suite mapping and
+[BUILDING.md](BUILDING.md) for reproducing a daily build.
 
 ## Verifying the signing key
 

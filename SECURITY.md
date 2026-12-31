@@ -41,3 +41,13 @@ Advisory on this repository.
 
 Security fixes are published for the Ubuntu releases listed as "supported" in
 the README's support table.
+
+## Daily builds (unstable)
+
+The daily builds in the `<codename>-unstable` suites are automated builds of
+the upstream development branch. They are signed with the same key but are not
+part of any release: they receive no security support and should only be used
+for testing. A security fix is published to the stable suites; the next daily
+build contains it as soon as it is on upstream `main`. The unstable suites are
+marked `NotAutomatic`, so packages from them are never installed on a system
+unless a daily build was installed explicitly.
