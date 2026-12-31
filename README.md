@@ -215,6 +215,7 @@ Each published package corresponds to a specific upstream commit:
 
 | APT package version          | Upstream tag     | Built from                          |
 |------------------------------|------------------|-------------------------------------|
+| 0.0.4-1+ubuntu2X.04 | v0.0.4-alpha | a54e9f88efa47c6e6df5cafdb38e349cebc0e0f9 |
 | 0.0.1-1+ubuntu2X.04 | v0.0.1-alpha | 47108b27f9bdaedd0c1a63fa9c49805555c46657 |
 | 0.0.2-1+ubuntu2X.04 | v0.0.2-alpha | 2e95ec1e775cb9db95f134551701e74d13d36187 |
 | 0.0.3-1+ubuntu2X.04 | v0.0.3-alpha | 02090d81eff6c6902f1140bf734526ac5f6e6630 |

@@ -14,10 +14,10 @@ These steps reproduce package `.deb` files published in `pool/`.
 ```bash
 git clone https://github.com/wieslawgolec/php-guard.git
 cd php-guard
-git checkout v0.0.3-alpha   # or the commit listed in PROVENANCE.md
+git checkout v0.0.4-alpha   # or the commit listed in PROVENANCE.md
 
 # Build a single PHP version (example: 8.6)
-export VERSION=0.0.3
+export VERSION=0.0.4
 export UBUNTU_RELEASE=24.04
 ./tools/package.sh 8.6
 ```
@@ -57,7 +57,7 @@ docker run --rm -v "$PWD:/w" -w /w ubuntu:20.04 bash -euc '
     build-essential autoconf bison pkg-config re2c
   git clone https://github.com/wieslawgolec/php-guard.git /upstream
   cd /upstream
-  export VERSION=0.0.3 UBUNTU_RELEASE=20.04
+  export VERSION=0.0.4 UBUNTU_RELEASE=20.04
   bash tools/build-php-source.sh 8.6
   export PATH="/usr/local/php/8.6/bin:/usr/local/php/8.6/deps/bin:$PATH"
   bash tools/package.sh --source 8.6
@@ -73,7 +73,7 @@ branches the directory simply does not exist and is ignored.
 ## Reproducibility
 
 The build pins `SOURCE_DATE_EPOCH` to the upstream commit timestamp
-(`1798513907` for the current tag). Fully byte-identical output is a goal,
+(`1798688984` for the current tag). Fully byte-identical output is a goal,
 not a current guarantee; known non-determinism (if any) is noted in the
 release entry in [CHANGELOG.md](CHANGELOG.md).
 
@@ -88,11 +88,11 @@ grep php8.6-guard_ SHA256SUMS
 
 | Item                | Value                                               |
 |---------------------|-----------------------------------------------------|
-| Upstream commit     | `02090d81eff6c6902f1140bf734526ac5f6e6630`                               |
-| Upstream tag        | `v0.0.3-alpha`                                  |
+| Upstream commit     | `a54e9f88efa47c6e6df5cafdb38e349cebc0e0f9`                               |
+| Upstream tag        | `v0.0.4-alpha`                                  |
 | Ubuntu release      | 20.04 / 22.04 / 24.04 / 26.04 (per suite)           |
 | Architecture        | amd64                                               |
-| SOURCE_DATE_EPOCH   | `1798513907` (2026-12-29T03:11:47Z) |
+| SOURCE_DATE_EPOCH   | `1798688984` (2026-12-31T03:49:44Z) |
 
 These inputs describe the latest **stable release**. Daily builds are built
 from the upstream `main` commit recorded in the "Daily builds" table of
