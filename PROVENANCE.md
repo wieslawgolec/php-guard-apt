@@ -41,10 +41,10 @@ from source, and the support is not guaranteed and may be discontinued at any ti
 
 | APT version                  | Ubuntu codename | Upstream commit                          | Built on   | Build script          |
 |------------------------------|-----------------|------------------------------------------|------------|-----------------------|
-| 0.0.5~git20261231.1-1+ubuntu26.04 | resolute | 4731e0d1fe0f08deedabebff96230ed97e25ffe1 | 2026-12-31T10:32:41Z | `tools/package.sh` |
-| 0.0.5~git20261231.1-1+ubuntu24.04 | noble | 4731e0d1fe0f08deedabebff96230ed97e25ffe1 | 2026-12-31T10:32:41Z | `tools/package.sh` |
-| 0.0.5~git20261231.1-1+ubuntu22.04 | jammy | 4731e0d1fe0f08deedabebff96230ed97e25ffe1 | 2026-12-31T10:32:41Z | `tools/package.sh` |
-| 0.0.5~git20261231.1-1+ubuntu20.04 | focal | 4731e0d1fe0f08deedabebff96230ed97e25ffe1 | 2026-12-31T10:32:41Z | `tools/package.sh` |
+| 0.0.5~git20270101.1-1+ubuntu26.04 | resolute | 4731e0d1fe0f08deedabebff96230ed97e25ffe1 | 2027-01-01T09:09:38Z | `tools/package.sh` |
+| 0.0.5~git20270101.1-1+ubuntu24.04 | noble | 4731e0d1fe0f08deedabebff96230ed97e25ffe1 | 2027-01-01T09:09:38Z | `tools/package.sh` |
+| 0.0.5~git20270101.1-1+ubuntu22.04 | jammy | 4731e0d1fe0f08deedabebff96230ed97e25ffe1 | 2027-01-01T09:09:38Z | `tools/package.sh` |
+| 0.0.5~git20270101.1-1+ubuntu20.04 | focal | 4731e0d1fe0f08deedabebff96230ed97e25ffe1 | 2027-01-01T09:09:38Z | `tools/package.sh` |
 
 The version is `<upstream base>~git<YYYYMMDD>.<build>` for a version that has
 not been released yet and `<upstream base>+git<YYYYMMDD>.<build>` once it has
